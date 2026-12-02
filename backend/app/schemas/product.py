@@ -44,13 +44,8 @@ class CategoryOut(BaseModel):
 
 class ProductImageOut(BaseModel):
     id: int
-    filename: str
+    image_url: str        # Full Cloudinary CDN URL, ready to use in <img src="...">
     display_order: int
-
-    # Build the full URL from just the filename
-    @property
-    def url(self) -> str:
-        return f"/uploads/products/{self.filename}"
 
     model_config = ConfigDict(from_attributes=True)
 

@@ -13,10 +13,10 @@ from app.models.user import User, UserRole
 from app.schemas.user import UserCreate, UserUpdate
 from app.core.security import hash_password, verify_password, create_access_token
 from app.core.config import settings
+from app.core.cloudinary_client import upload_image, delete_image, url_to_public_id
 
 # Allowed image types for avatars
 ALLOWED_AVATAR_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
-AVATAR_UPLOAD_DIR = "uploads/profiles"
 
 
 def get_user_by_email(db: Session, email: str) -> User | None:
@@ -148,13 +148,12 @@ def update_user_profile(db: Session, user: User, data: UserUpdate) -> User:
 
 async def upload_user_avatar(db: Session, user: User, file: UploadFile) -> User:
     """
-    Upload a profile photo for a user.
+    Upload a profile photo for a user to Cloudinary.
 
     - Validates file type (jpg, png, webp only)
     - Validates file size (max 3MB)
-    - Saves with a unique UUID filename
-    - Deletes the old avatar if one existed
-    - Updates user.avatar_url in the database
+    - Deletes the old avatar from Cloudinary if one existed
+    - Uploads the new one and stores the permanent CDN URL in the database
     """
     # Validate extension
     original_name = file.filename or "avatar"
@@ -162,7 +161,7 @@ async def upload_user_avatar(db: Session, user: User, file: UploadFile) -> User:
     if ext not in ALLOWED_AVATAR_EXTENSIONS:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"File type not allowed. Use: jpg, png, or webp",
+            detail="File type not allowed. Use: jpg, png, or webp",
         )
 
     # Read and validate size (max 3MB)
@@ -174,23 +173,18 @@ async def upload_user_avatar(db: Session, user: User, file: UploadFile) -> User:
             detail="Image too large. Maximum size is 3MB",
         )
 
-    # Delete old avatar file from disk if it exists
+    # Delete old avatar from Cloudinary if it exists
     if user.avatar_url:
-        old_filename = user.avatar_url.split("/")[-1]
-        old_path = os.path.join(AVATAR_UPLOAD_DIR, old_filename)
-        if os.path.exists(old_path):
-            os.remove(old_path)
+        old_public_id = url_to_public_id(user.avatar_url)
+        if old_public_id:
+            delete_image(old_public_id)
 
-    # Save new file with UUID name
-    os.makedirs(AVATAR_UPLOAD_DIR, exist_ok=True)
-    filename = f"avatar_{user.id}_{uuid.uuid4().hex[:8]}{ext}"
-    filepath = os.path.join(AVATAR_UPLOAD_DIR, filename)
+    # Upload new avatar to Cloudinary
+    public_id = f"avatar_{user.id}_{uuid.uuid4().hex[:8]}"
+    avatar_url = upload_image(content, folder="zenbil/avatars", public_id=public_id)
 
-    with open(filepath, "wb") as f:
-        f.write(content)
-
-    # Update database
-    user.avatar_url = f"/uploads/profiles/{filename}"
+    # Update database with the new CDN URL
+    user.avatar_url = avatar_url
     db.commit()
     db.refresh(user)
     return user

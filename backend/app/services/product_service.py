@@ -15,6 +15,7 @@ from app.models.product import Category, Product, ProductImage, ProductStatus
 from app.models.shop import Shop
 from app.schemas.product import ProductCreate, ProductUpdate
 from app.core.config import settings
+from app.core.cloudinary_client import upload_image, delete_image, url_to_public_id
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
@@ -181,14 +182,12 @@ def update_product(db: Session, product: Product, data: ProductUpdate) -> Produc
 
 def delete_product(db: Session, product: Product) -> None:
     """
-    Delete a product and its images from database.
-    Image files on disk are cleaned up separately.
+    Delete a product and all its images from Cloudinary and the database.
     """
-    # Delete image files from disk
     for image in product.images:
-        filepath = os.path.join(settings.UPLOAD_DIR, image.filename)
-        if os.path.exists(filepath):
-            os.remove(filepath)
+        public_id = url_to_public_id(image.image_url)
+        if public_id:
+            delete_image(public_id)
 
     db.delete(product)
     db.commit()
@@ -207,15 +206,16 @@ async def save_product_image(
     file: UploadFile,
 ) -> ProductImage:
     """
-    Validate and save an uploaded product image.
+    Validate and upload a product image to Cloudinary.
 
     Validation:
     - Must be jpg, jpeg, png, or webp
     - Max 5MB
     - Max 5 images per product
 
-    The file is saved with a random UUID filename to prevent
-    path traversal attacks and filename collisions.
+    The file is uploaded to Cloudinary under the folder
+    "zenbil/products" with a UUID public_id. Cloudinary returns
+    a permanent CDN URL which is stored in the database.
     """
     # Check image count limit
     if len(product.images) >= MAX_IMAGES_PER_PRODUCT:
@@ -241,20 +241,16 @@ async def save_product_image(
             detail=f"File too large. Maximum size is {settings.MAX_UPLOAD_SIZE_MB}MB",
         )
 
-    # Save with UUID filename (safe, no user-controlled paths)
-    filename = f"{uuid.uuid4().hex}{ext}"
-    filepath = os.path.join(settings.UPLOAD_DIR, filename)
-    os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
-
-    with open(filepath, "wb") as f:
-        f.write(content)
+    # Upload to Cloudinary — returns a permanent CDN URL
+    public_id = uuid.uuid4().hex
+    image_url = upload_image(content, folder="zenbil/products", public_id=public_id)
 
     # Determine display order (0 = first/cover photo)
     next_order = len(product.images)
 
     image = ProductImage(
         product_id=product.id,
-        filename=filename,
+        image_url=image_url,
         display_order=next_order,
     )
     db.add(image)
@@ -264,10 +260,10 @@ async def save_product_image(
 
 
 def delete_product_image(db: Session, image: ProductImage) -> None:
-    """Delete a product image from disk and database."""
-    filepath = os.path.join(settings.UPLOAD_DIR, image.filename)
-    if os.path.exists(filepath):
-        os.remove(filepath)
+    """Delete a product image from Cloudinary and the database."""
+    public_id = url_to_public_id(image.image_url)
+    if public_id:
+        delete_image(public_id)
     db.delete(image)
     db.commit()
 

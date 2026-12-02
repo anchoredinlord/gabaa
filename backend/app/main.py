@@ -18,10 +18,8 @@ What is CORS?
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 from fastapi.security import HTTPBearer
 from app.core.config import settings
-import os
 
 # ── Create the app instance ────────────────────────────────────────────────
 # Adding security_schemes makes Swagger UI show a simple Bearer token field
@@ -53,14 +51,6 @@ app.add_middleware(
     allow_methods=["*"],          # Allow GET, POST, PUT, DELETE, etc.
     allow_headers=["*"],          # Allow all headers including Authorization
 )
-
-# ── Static file serving for uploaded images ─────────────────────────────────
-# This serves uploaded product images at /uploads/products/filename.jpg
-# In production you would use a proper object storage service (S3, R2, etc.)
-upload_dir = settings.UPLOAD_DIR
-os.makedirs(upload_dir, exist_ok=True)
-os.makedirs("uploads/profiles", exist_ok=True)
-app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
 # ── Health check endpoint ───────────────────────────────────────────────────
 @app.get("/api/health", tags=["Health"])

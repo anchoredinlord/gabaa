@@ -169,9 +169,8 @@ class ProductImage(Base):
         index=True,
     )
 
-    # Filename stored on disk, e.g. "abc123.jpg"
-    # Full URL is built as: /uploads/products/abc123.jpg
-    filename = Column(String(255), nullable=False)
+    # Full Cloudinary CDN URL e.g. "https://res.cloudinary.com/dybyiblgk/image/upload/v.../zenbil/products/abc123"
+    image_url = Column(String(500), nullable=False)
 
     # 0 = main/cover photo, 1-4 = additional photos
     display_order = Column(Integer, nullable=False, default=0)
