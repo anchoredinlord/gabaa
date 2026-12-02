@@ -1,0 +1,41 @@
+# fly.toml — Fly.io deployment configuration for Zenbil backend
+# Docs: https://fly.io/docs/reference/configuration/
+
+app = "zenbil-backend"
+primary_region = "lhr"  # London — closest Fly.io region to Ethiopia
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  APP_ENV = "production"
+  DEBUG = "False"
+  PORT = "8000"
+
+# HTTP service configuration
+[[services]]
+  internal_port = 8000
+  protocol = "tcp"
+
+  [[services.ports]]
+    handlers = ["http"]
+    port = 80
+    force_https = true   # Redirect all HTTP to HTTPS
+
+  [[services.ports]]
+    handlers = ["tls", "http"]
+    port = 443
+
+  # Health check — Fly.io pings this to know the app is alive
+  [[services.http_checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+    method = "GET"
+    path = "/api/health"
+
+# Free tier machine — 256MB RAM, 1 shared CPU
+[[vm]]
+  memory = "256mb"
+  cpu_kind = "shared"
+  cpus = 1

@@ -20,10 +20,9 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPBearer
 from app.core.config import settings
+import os
 
 # ── Create the app instance ────────────────────────────────────────────────
-# Adding security_schemes makes Swagger UI show a simple Bearer token field
-# instead of the OAuth2 username/password form.
 bearer_scheme = HTTPBearer()
 
 app = FastAPI(
@@ -35,14 +34,18 @@ app = FastAPI(
 )
 
 # ── CORS Configuration ─────────────────────────────────────────────────────
-# These are the origins (frontend URLs) allowed to call our API.
-# In development both localhost and 127.0.0.1 variants are included.
+# Dev origins are always included.
+# FRONTEND_URL env var adds the production Vercel URL at runtime.
 origins = [
-    "http://localhost:5173",   # Vite React dev server
+    "http://localhost:5173",
     "http://127.0.0.1:5173",
-    "http://localhost:3000",   # Alternative React port
+    "http://localhost:3000",
     "http://127.0.0.1:3000",
 ]
+
+frontend_url = os.getenv("FRONTEND_URL", "")
+if frontend_url:
+    origins.append(frontend_url)
 
 app.add_middleware(
     CORSMiddleware,
