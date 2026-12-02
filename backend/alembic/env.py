@@ -24,7 +24,11 @@ import app.models.order    # noqa: F401
 import app.models.review   # noqa: F401
 
 # Tell Alembic about our database URL from .env
-config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
+# Use DATABASE_MIGRATION_URL (session pooler) for migrations if set,
+# because the transaction pooler (port 6543) doesn't support DDL statements.
+# We pass it via set_main_option but must escape % as %% for configparser.
+migration_url = settings.DATABASE_MIGRATION_URL or settings.DATABASE_URL
+config.set_main_option("sqlalchemy.url", migration_url.replace("%", "%%"))
 
 # Tell Alembic about our table definitions so it can auto-generate migrations
 target_metadata = Base.metadata

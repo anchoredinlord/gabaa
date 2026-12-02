@@ -22,6 +22,9 @@ class Settings(BaseSettings):
 
     # Database
     DATABASE_URL: str
+    # Separate URL for Alembic migrations — uses session pooler (port 5432)
+    # which supports DDL statements. Falls back to DATABASE_URL if not set.
+    DATABASE_MIGRATION_URL: str = ""
 
     # Security
     SECRET_KEY: str
