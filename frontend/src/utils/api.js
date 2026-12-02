@@ -12,7 +12,9 @@
 import axios from 'axios'
 
 const api = axios.create({
-  baseURL: '/api/v1',   // proxied to http://localhost:8000/api/v1 by Vite
+  // In production (Vercel), VITE_API_URL is set to the Render backend URL.
+  // In development, it falls back to '/api/v1' which Vite proxies to localhost:8000.
+  baseURL: import.meta.env.VITE_API_URL || '/api/v1',
   headers: { 'Content-Type': 'application/json' },
 })
 
