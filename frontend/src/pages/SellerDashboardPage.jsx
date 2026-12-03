@@ -369,7 +369,7 @@ export default function SellerDashboardPage() {
                     <div className="w-14 h-14 rounded-lg overflow-hidden bg-gray-100
                                     flex items-center justify-center text-2xl flex-shrink-0">
                       {p.images?.[0]
-                        ? <img src={`/uploads/products/${p.images[0].filename}`}
+                        ? <img src={p.images[0].image_url}
                             alt={p.name} className="w-full h-full object-cover" />
                         : '📦'}
                     </div>
@@ -413,7 +413,7 @@ export default function SellerDashboardPage() {
                         {p.images?.map(img => (
                           <div key={img.id} className="relative group">
                             <img
-                              src={`/uploads/products/${img.filename}`}
+                              src={img.image_url}
                               alt=""
                               className="w-16 h-16 object-cover rounded-lg border border-gray-200"
                             />

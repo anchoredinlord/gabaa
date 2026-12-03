@@ -10,7 +10,7 @@ export default function ProductCard({ product }) {
   const [removing, setRemoving] = useState(false)
 
   const imageUrl = product.images?.[0]
-    ? `/uploads/products/${product.images[0].filename}`
+    ? product.images[0].image_url
     : null
 
   const cartItem = cart?.items?.find(item => item.product_id === product.id)

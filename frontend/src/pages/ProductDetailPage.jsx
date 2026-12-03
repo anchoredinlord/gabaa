@@ -49,7 +49,6 @@ export default function ProductDetailPage() {
 
   const images = product.images || []
   const mainImage = images[selectedImage]
-
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
 
@@ -69,7 +68,7 @@ export default function ProductDetailPage() {
           <div className="aspect-square bg-gray-100 rounded-2xl overflow-hidden mb-3">
             {mainImage ? (
               <img
-                src={`/uploads/products/${mainImage.filename}`}
+                src={mainImage.image_url}
                 alt={product.name}
                 className="w-full h-full object-cover"
               />
@@ -83,7 +82,7 @@ export default function ProductDetailPage() {
                 <button key={img.id} onClick={() => setSelectedImage(i)}
                   className={`w-16 h-16 rounded-lg overflow-hidden border-2 transition-colors
                     ${i === selectedImage ? 'border-primary-500' : 'border-transparent'}`}>
-                  <img src={`/uploads/products/${img.filename}`} alt="" className="w-full h-full object-cover" />
+                  <img src={img.image_url} alt="" className="w-full h-full object-cover" />
                 </button>
               ))}
             </div>
