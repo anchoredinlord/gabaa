@@ -20,7 +20,7 @@ A full-stack multi-vendor online marketplace where independent Ethiopian shops r
 
 | | URL |
 |---|---|
-| 🌐 **Frontend** | https://zenbile.vercel.app |
+| 🌐 **Frontend** | https://gabaa.vercel.app |
 | ⚙️ **Backend API** | https://zenbil-backend.onrender.com |
 | 📖 **API Health** | https://zenbil-backend.onrender.com/api/health |
 
