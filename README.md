@@ -4,6 +4,10 @@ ree shipping on orders over 500 ETB  ·  Shop local Ethiopian products# ዘን�
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.159-green.svg)](https://fastapi.tiangolo.com)
 [![React](https://img.shields.io/badge/React-18-blue.svg)](https://react.dev)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-blue.svg)](https://postgresql.org)
+[![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E.svg)](https://supabase.com)
+[![Cloudinary](https://img.shields.io/badge/Cloudinary-Image_Storage-3448C5.svg)](https://cloudinary.com)
+[![Render](https://img.shields.io/badge/Render-Backend-46E3B7.svg)](https://render.com)
+[![Vercel](https://img.shields.io/badge/Vercel-Frontend-000000.svg)](https://vercel.com)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 A full-stack multi-vendor online marketplace where independent Ethiopian shops register, upload products, and receive orders from customers — all through one unified platform.
@@ -14,7 +18,13 @@ A full-stack multi-vendor online marketplace where independent Ethiopian shops r
 
 ## Live Demo
 
-> Deployment coming soon — local setup instructions below.
+| | URL |
+|---|---|
+| 🌐 **Frontend** | https://zenbile.vercel.app |
+| ⚙️ **Backend API** | https://zenbil-backend.onrender.com |
+| 📖 **API Health** | https://zenbil-backend.onrender.com/api/health |
+
+> **Note:** The backend runs on Render's free tier and sleeps after 15 minutes of inactivity. The first request after sleep takes ~30 seconds to wake up. Open the backend URL first if the frontend feels slow on first load.
 
 ---
 
@@ -397,6 +407,49 @@ See `backend/.env.example`. Never commit `.env` to git.
 | `ACCESS_TOKEN_EXPIRE_MINUTES` | Token expiry (default: 60) |
 | `UPLOAD_DIR` | Directory for product images |
 | `MAX_UPLOAD_SIZE_MB` | Maximum upload size (default: 5) |
+
+---
+
+## Deployment
+
+The production stack uses four free-tier services — no credit card required.
+
+```
+Browser → Vercel (React) → Render (FastAPI) → Supabase (PostgreSQL)
+                                    ↓
+                              Cloudinary (Images)
+```
+
+| Layer | Service | Free Tier | Notes |
+|---|---|---|---|
+| **Frontend** | Vercel | Free forever | Deploys from GitHub on every push |
+| **Backend** | Render | Free (sleeps after 15min) | Auto-deploys from GitHub |
+| **Database** | Supabase | 500MB forever | Hosted PostgreSQL 17 in EU West |
+| **Images** | Cloudinary | 25GB forever | CDN-served product photos and avatars |
+
+### How deploys work
+
+Both Vercel and Render are connected to this GitHub repo. Every `git push` to `main` triggers an automatic redeploy — no manual steps needed after the initial setup.
+
+### Environment variables on Render
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | Supabase transaction pooler (port 6543) |
+| `DATABASE_MIGRATION_URL` | Supabase session pooler (port 5432) for Alembic |
+| `SECRET_KEY` | JWT signing secret |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud identifier |
+| `CLOUDINARY_API_KEY` | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Cloudinary API secret |
+| `FRONTEND_URL` | Vercel URL added to CORS allowed origins |
+| `APP_ENV` | Set to `production` |
+| `DEBUG` | Set to `False` |
+
+### Image storage
+
+Product images and user avatars are uploaded directly to Cloudinary (not stored on the server). This means images survive backend restarts and redeploys. Images are stored under:
+- `zenbil/products/` — product photos
+- `zenbil/avatars/` — user profile pictures
 
 ---
 
