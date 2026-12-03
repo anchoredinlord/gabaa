@@ -7,7 +7,7 @@ ree shipping on orders over 500 ETB  ·  Shop local Ethiopian products# ዘን�
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E.svg)](https://supabase.com)
 [![Cloudinary](https://img.shields.io/badge/Cloudinary-Image_Storage-3448C5.svg)](https://cloudinary.com)
 [![Render](https://img.shields.io/badge/Render-Backend-46E3B7.svg)](https://render.com)
-[![Vercel](https://img.shields.io/badge/Vercel-Frontend-000000.svg)](https://vercel.com)
+[![Vercel](https://img.shields.io/badge/Vercel-Frontend-000000.svg)](https://gabaa.vercel.app)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 A full-stack multi-vendor online marketplace where independent Ethiopian shops register, upload products, and receive orders from customers — all through one unified platform.
