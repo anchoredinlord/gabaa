@@ -14,6 +14,7 @@ const CATEGORY_BANNERS = {
   5: { icon: '🏠', gradient: 'from-yellow-400 to-amber-500', bg: 'bg-yellow-50' },   // Home & Kitchen
   6: { icon: '💼', gradient: 'from-gray-700 to-gray-900',    bg: 'bg-gray-50'   },   // Bags & Leather
   8: { icon: '💍', gradient: 'from-pink-400 to-rose-500',    bg: 'bg-pink-50'   },   // Jewellery
+  10: { icon: '⚽', gradient: 'from-green-500 to-emerald-600', bg: 'bg-green-50' },  // Sports & Fitness
 }
 const DEFAULT_BANNER = { icon: '🛍️', gradient: 'from-gray-400 to-gray-600', bg: 'bg-gray-50' }
 
