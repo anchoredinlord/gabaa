@@ -162,19 +162,52 @@ export default function HomePage() {
         </Link>
       </div>
     )
-    return (
-      <div className="mt-4 bg-gradient-to-br from-primary-500 to-primary-700
+    if (isLoggedIn) return (
+      /* Logged-in customer — shopping card only */
+      <div className="mt-4 bg-gradient-to-br from-blue-500 to-indigo-600
                       rounded-2xl p-4 text-white">
-        <p className="text-xs text-primary-200 font-medium mb-1">🏪 Become a Seller</p>
-        <p className="text-sm text-primary-100 leading-snug">
-          Dukkaana kee galmeessi, maamiltoota hedduutti gurguri
+        <p className="text-xl mb-1">🛍️</p>
+        <p className="font-bold text-sm">Start Shopping</p>
+        <p className="text-xs text-blue-100 mt-1 leading-snug">
+          Herrega bilisaa uumi, dukkaana naannoo irraa bitadhu
         </p>
-        <Link to="/seller/register"
-          className="mt-3 block text-center bg-white text-primary-600
-                     font-semibold text-xs py-2 rounded-lg hover:bg-primary-50 transition-colors">
-          Get Started
+        <Link to="/products"
+          className="mt-3 block text-center bg-white text-blue-600
+                     font-semibold text-xs py-2 rounded-lg hover:bg-blue-50 transition-colors">
+          Browse Products
         </Link>
       </div>
+    )
+    /* Guest — shopping card + seller card */
+    return (
+      <>
+        <div className="mt-4 bg-gradient-to-br from-blue-500 to-indigo-600
+                        rounded-2xl p-4 text-white">
+          <p className="text-xl mb-1">🛍️</p>
+          <p className="font-bold text-sm">Start Shopping</p>
+          <p className="text-xs text-blue-100 mt-1 leading-snug">
+            Herrega bilisaa uumi, dukkaana naannoo irraa bitadhu
+          </p>
+          <Link to="/register"
+            className="mt-3 block text-center bg-white text-blue-600
+                       font-semibold text-xs py-2 rounded-lg hover:bg-blue-50 transition-colors">
+            Create Account
+          </Link>
+        </div>
+        <div className="mt-3 bg-gradient-to-br from-primary-500 to-primary-700
+                        rounded-2xl p-4 text-white">
+          <p className="text-xl mb-1">🏪</p>
+          <p className="font-bold text-sm">Become a Seller</p>
+          <p className="text-xs text-primary-100 mt-1 leading-snug">
+            Dukkaana kee galmeessi, maamiltoota hedduutti gurguri
+          </p>
+          <Link to="/seller/register"
+            className="mt-3 block text-center bg-white text-primary-600
+                       font-semibold text-xs py-2 rounded-lg hover:bg-primary-50 transition-colors">
+            Get Started
+          </Link>
+        </div>
+      </>
     )
   }
 
@@ -206,25 +239,13 @@ export default function HomePage() {
 
       {/* ── Thin hero banner ── */}
       <div className="bg-gradient-to-r from-primary-600 to-primary-500 text-white">
-        <div className="max-w-7xl mx-auto px-4 py-5 flex flex-col sm:flex-row
-                        items-center justify-between gap-3">
-          <div>
-            <h1 className="text-lg sm:text-xl font-bold">
-              Gabaa — Gedo Online Marketplace
-            </h1>
-            <p className="text-primary-100 text-sm mt-0.5">
-              Kuusaa gabaa keessaa bitadhu · Shop from local Ethiopian sellers
-            </p>
-          </div>
-          <form onSubmit={handleSearch} className="flex w-full sm:w-80">
-            <input value={search} onChange={e => setSearch(e.target.value)}
-              placeholder="Search products..."
-              className="flex-1 px-4 py-2 text-sm text-gray-800 rounded-l-xl outline-none" />
-            <button type="submit"
-              className="bg-gray-900 hover:bg-black px-4 py-2 rounded-r-xl text-sm font-semibold transition-colors">
-              🔍
-            </button>
-          </form>
+        <div className="max-w-7xl mx-auto px-4 py-5">
+          <h1 className="text-lg sm:text-xl font-bold">
+            Gabaa — Gedo Online Marketplace
+          </h1>
+          <p className="text-primary-100 text-sm mt-0.5">
+            Kuusaa gabaa keessaa bitadhu · Shop from local Ethiopian sellers
+          </p>
         </div>
       </div>
 
@@ -370,20 +391,39 @@ export default function HomePage() {
                 </div>
               </section>
 
-              {/* ── Bottom CTA for mobile ── */}
-              {!isSeller && !isAdmin && !isLoggedIn && (
-                <div className="lg:hidden mt-8 bg-gradient-to-br from-primary-500 to-primary-700
-                                rounded-2xl p-6 text-white text-center">
-                  <p className="text-2xl mb-2">🏪</p>
-                  <h3 className="font-bold text-lg">Become a Seller</h3>
-                  <p className="text-primary-100 text-sm mt-1 mb-4">
-                    Dukkaana kee galmeessi, maamiltoota hedduutti gurguri
-                  </p>
-                  <Link to="/seller/register"
-                    className="inline-block bg-white text-primary-600 font-bold
-                               px-6 py-2.5 rounded-xl hover:bg-primary-50 transition-colors">
-                    Get Started →
-                  </Link>
+              {/* ── Bottom CTAs for mobile ── */}
+              {!isSeller && !isAdmin && (
+                <div className="lg:hidden mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {/* Shopping card — always shown to non-sellers */}
+                  <div className="bg-gradient-to-br from-blue-500 to-indigo-600
+                                  rounded-2xl p-6 text-white">
+                    <p className="text-2xl mb-2">🛍️</p>
+                    <h3 className="font-bold text-base">Start Shopping</h3>
+                    <p className="text-blue-100 text-sm mt-1 mb-4 leading-snug">
+                      Herrega bilisaa uumi, dukkaana naannoo irraa bitadhu
+                    </p>
+                    <Link to={isLoggedIn ? '/products' : '/register'}
+                      className="inline-block bg-white text-blue-600 font-bold
+                                 px-5 py-2 rounded-xl hover:bg-blue-50 transition-colors text-sm">
+                      {isLoggedIn ? 'Browse Products →' : 'Create Account →'}
+                    </Link>
+                  </div>
+                  {/* Seller card — only for guests */}
+                  {!isLoggedIn && (
+                    <div className="bg-gradient-to-br from-primary-500 to-primary-700
+                                    rounded-2xl p-6 text-white">
+                      <p className="text-2xl mb-2">🏪</p>
+                      <h3 className="font-bold text-base">Become a Seller</h3>
+                      <p className="text-primary-100 text-sm mt-1 mb-4 leading-snug">
+                        Dukkaana kee galmeessi, maamiltoota hedduutti gurguri
+                      </p>
+                      <Link to="/seller/register"
+                        className="inline-block bg-white text-primary-600 font-bold
+                                   px-5 py-2 rounded-xl hover:bg-primary-50 transition-colors text-sm">
+                        Get Started →
+                      </Link>
+                    </div>
+                  )}
                 </div>
               )}
             </>
