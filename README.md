@@ -1,4 +1,4 @@
-ree shipping on orders over 500 ETB  ·  Shop local Ethiopian products# ዘንቢል Zenbil — Ethiopian Multi-Vendor Online Marketplace
+free shipping on orders over 500 ETB  ·  Shop local Ethiopian products# ዘንቢል Zenbil — Ethiopian Multi-Vendor Online Marketplace
 
 [![Python](https://img.shields.io/badge/Python-3.14-blue.svg)](https://python.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.159-green.svg)](https://fastapi.tiangolo.com)
