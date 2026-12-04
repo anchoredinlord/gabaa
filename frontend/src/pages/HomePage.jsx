@@ -237,19 +237,7 @@ export default function HomePage() {
   return (
     <div className="bg-gray-50 min-h-screen">
 
-      {/* ── Thin hero banner ── */}
-      <div className="bg-gradient-to-r from-primary-600 to-primary-500 text-white">
-        <div className="max-w-7xl mx-auto px-4 py-5">
-          <h1 className="text-lg sm:text-xl font-bold">
-            Gabaa — Gedo Online Marketplace
-          </h1>
-          <p className="text-primary-100 text-sm mt-0.5">
-            Kuusaa gabaa keessaa bitadhu · Shop from local Ethiopian sellers
-          </p>
-        </div>
-      </div>
-
-      {/* ── Mobile category pills — below hero, above content ── */}
+      {/* ── Mobile category pills — ABOVE hero banner ── */}
       {categories.length > 0 && (
         <div className="lg:hidden bg-white border-b border-gray-100 shadow-sm">
           <div className="max-w-7xl mx-auto px-4 py-2.5 flex gap-2 overflow-x-auto scrollbar-hide">
@@ -275,6 +263,18 @@ export default function HomePage() {
           </div>
         </div>
       )}
+
+      {/* ── Thin hero banner ── */}
+      <div className="bg-gradient-to-r from-primary-600 to-primary-500 text-white">
+        <div className="max-w-7xl mx-auto px-4 py-5">
+          <h1 className="text-lg sm:text-xl font-bold">
+            Gabaa — Gedo Online Marketplace
+          </h1>
+          <p className="text-primary-100 text-sm mt-0.5">
+            Kuusaa gabaa keessaa bitadhu · Shop from local Ethiopian sellers
+          </p>
+        </div>
+      </div>
 
       {/* ── Page body: sidebar + content ── */}
       <div className="max-w-7xl mx-auto px-4 py-6 flex gap-6">
