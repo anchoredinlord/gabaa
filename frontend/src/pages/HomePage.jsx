@@ -117,8 +117,8 @@ export default function HomePage() {
     const load = async () => {
       try {
         const [shopRes, catRes] = await Promise.all([
-          sellersAPI.allShops(),
-          productsAPI.categories(),
+          sellersAPI.allShops().catch(() => ({ data: [] })),   // graceful fallback
+          productsAPI.categories().catch(() => ({ data: [] })),
         ])
         setShops(shopRes.data || [])
         setCategories(catRes.data || [])

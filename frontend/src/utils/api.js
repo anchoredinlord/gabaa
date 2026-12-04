@@ -38,8 +38,15 @@ api.interceptors.response.use(
     if (error.response?.status === 401) {
       localStorage.removeItem('zenbil_token')
       localStorage.removeItem('zenbil_user')
-      // Only redirect if we're not already on the login page
-      if (!window.location.pathname.includes('/login')) {
+      // Only redirect to login from pages that actually require auth.
+      // Public pages (home, products, shops) should never force a redirect.
+      const path = window.location.pathname
+      const isPublicPage = path === '/' ||
+        path.startsWith('/products') ||
+        path.startsWith('/shops') ||
+        path.startsWith('/login') ||
+        path.startsWith('/register')
+      if (!isPublicPage) {
         window.location.href = '/login'
       }
     }
