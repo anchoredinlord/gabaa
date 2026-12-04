@@ -124,3 +124,24 @@ class ShopTypeOut(BaseModel):
     value: str
     label: str
     icon: str
+
+
+class ShopPreviewOut(BaseModel):
+    """
+    A shop card shown on the homepage.
+    Includes basic shop info + first 4 product image URLs + aggregated stats.
+    """
+    id: int
+    name: str
+    slug: str
+    description: Optional[str]
+    location: Optional[str]
+    logo_url: Optional[str]
+    shop_type: Optional[ShopType]
+    preview_images: list[str] = []   # up to 4 product image URLs
+    total_products: int = 0
+    avg_rating: float = 0.0
+    review_count: int = 0
+    is_new: bool = False             # True if created within last 30 days
+
+    model_config = ConfigDict(from_attributes=True)

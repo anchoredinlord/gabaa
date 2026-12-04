@@ -109,6 +109,7 @@ export const sellersAPI = {
   publicShop:   (slug)      => api.get(`/sellers/shops/${slug}`),
   shopTypes:    ()          => api.get('/sellers/shop-types'),
   byType:       (shopType)  => api.get(`/sellers/by-type/${shopType}`),
+  allShops:     ()          => api.get('/sellers/public/all'),
 }
 
 export const reviewsAPI = {

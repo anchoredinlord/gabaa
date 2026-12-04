@@ -207,3 +207,66 @@ def get_shops_by_type(db: Session, shop_type) -> list[Shop]:
         Shop.is_active   == True,
         SellerProfile.status == SellerStatus.approved,
     ).all()
+
+
+def get_all_public_shops(db: Session) -> list[dict]:
+    """
+    Get all active approved shops with product preview images,
+    total product count, average rating, and 'is_new' flag.
+    Used on the homepage store listing.
+    """
+    from datetime import timedelta
+    from app.models.product import Product, ProductImage, ProductStatus
+    from app.models.review import Review
+    from sqlalchemy import func
+
+    shops = db.query(Shop).join(
+        SellerProfile, Shop.seller_id == SellerProfile.id
+    ).filter(
+        Shop.is_active == True,
+        SellerProfile.status == SellerStatus.approved,
+    ).order_by(Shop.created_at.desc()).all()
+
+    result = []
+    cutoff = datetime.now(timezone.utc) - timedelta(days=30)
+
+    for shop in shops:
+        # Active products for this shop
+        active_products = db.query(Product).filter(
+            Product.shop_id == shop.id,
+            Product.status == ProductStatus.active,
+            Product.stock_quantity > 0,
+        ).all()
+
+        # Collect up to 4 preview images from different products
+        preview_images = []
+        for p in active_products:
+            if len(preview_images) >= 4:
+                break
+            if p.images:
+                preview_images.append(p.images[0].image_url)
+
+        # Average rating across all products in this shop
+        rating_row = db.query(
+            func.avg(Review.rating).label("avg"),
+            func.count(Review.id).label("cnt"),
+        ).join(Product, Review.product_id == Product.id).filter(
+            Product.shop_id == shop.id
+        ).first()
+
+        result.append({
+            "id": shop.id,
+            "name": shop.name,
+            "slug": shop.slug,
+            "description": shop.description,
+            "location": shop.location,
+            "logo_url": shop.logo_url,
+            "shop_type": shop.shop_type,
+            "preview_images": preview_images,
+            "total_products": len(active_products),
+            "avg_rating": round(float(rating_row.avg or 0), 1),
+            "review_count": rating_row.cnt or 0,
+            "is_new": shop.created_at >= cutoff if shop.created_at else False,
+        })
+
+    return result

@@ -28,6 +28,7 @@ from app.schemas.shop import (
     ShopOut,
     ShopUpdate,
     ShopTypeOut,
+    ShopPreviewOut,
 )
 from app.services.seller_service import (
     register_seller,
@@ -37,12 +38,30 @@ from app.services.seller_service import (
     get_shop_by_slug,
     update_shop,
     get_shops_by_type,
+    get_all_public_shops,
 )
 
 router = APIRouter()
 
 
 # ── Public endpoints (no login needed) ───────────────────────────────────────
+
+@router.get(
+    "/public/all",
+    response_model=list[ShopPreviewOut],
+    summary="List all public shops with product previews",
+)
+def list_public_shops(db: Session = Depends(get_db)):
+    """
+    Public. Returns all active approved shops with:
+    - Up to 4 product image previews
+    - Total active product count
+    - Average rating and review count
+    - is_new flag (created within last 30 days)
+    Used to build the homepage store listing.
+    """
+    return get_all_public_shops(db)
+
 
 @router.get(
     "/shops/{slug}",

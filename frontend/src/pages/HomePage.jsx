@@ -2,26 +2,113 @@ import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { productsAPI, sellersAPI } from '../utils/api'
 import { useAuth } from '../context/AuthContext'
-import ProductCard from '../components/ProductCard'
 import LoadingSpinner from '../components/LoadingSpinner'
 
-// Category banner config — icon + gradient for each category
-const CATEGORY_BANNERS = {
-  1: { icon: '👗', gradient: 'from-purple-400 to-pink-500',  bg: 'bg-purple-50' },   // Traditional Clothing
-  2: { icon: '👟', gradient: 'from-orange-400 to-rose-500',  bg: 'bg-orange-50' },   // Shoes
-  3: { icon: '📱', gradient: 'from-blue-400 to-cyan-500',    bg: 'bg-blue-50'   },   // Electronics
-  4: { icon: '📚', gradient: 'from-green-400 to-teal-500',   bg: 'bg-green-50'  },   // Books
-  5: { icon: '🏠', gradient: 'from-yellow-400 to-amber-500', bg: 'bg-yellow-50' },   // Home & Kitchen
-  6: { icon: '💼', gradient: 'from-gray-700 to-gray-900',    bg: 'bg-gray-50'   },   // Bags & Leather
-  8: { icon: '💍', gradient: 'from-pink-400 to-rose-500',    bg: 'bg-pink-50'   },   // Jewellery
-  10: { icon: '⚽', gradient: 'from-green-500 to-emerald-600', bg: 'bg-green-50' },  // Sports & Fitness
+// ── Category config — maps DB category ID → icon ─────────────────────────────
+const CAT_ICON = {
+  1:  '👗',   // Traditional Clothing
+  2:  '👟',   // Shoes
+  3:  '📱',   // Electronics
+  4:  '📚',   // Books
+  5:  '🏠',   // Home & Kitchen
+  6:  '💼',   // Bags & Leather
+  8:  '💍',   // Jewellery
+  10: '⚽',   // Sports & Fitness
 }
-const DEFAULT_BANNER = { icon: '🛍️', gradient: 'from-gray-400 to-gray-600', bg: 'bg-gray-50' }
+const DEFAULT_ICON = '🛍️'
 
+// ── Star rating component ─────────────────────────────────────────────────────
+function Stars({ rating, count }) {
+  const filled = Math.round(rating)
+  return (
+    <div className="flex items-center gap-1">
+      <div className="flex">
+        {[1,2,3,4,5].map(s => (
+          <svg key={s} className={`w-3.5 h-3.5 ${s <= filled ? 'text-yellow-400' : 'text-gray-200'}`}
+            fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+          </svg>
+        ))}
+      </div>
+      <span className="text-xs text-gray-500 font-medium">
+        {rating > 0 ? rating.toFixed(1) : '—'}
+      </span>
+      {count > 0 && <span className="text-xs text-gray-400">({count})</span>}
+    </div>
+  )
+}
+
+// ── Shop card ─────────────────────────────────────────────────────────────────
+function ShopCard({ shop }) {
+  const placeholders = ['📦', '🛍️', '🏪', '📸']
+  return (
+    <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden
+                    hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">
+
+      {/* Header: logo + name + badge */}
+      <div className="p-4 flex items-start gap-3">
+        <div className="w-11 h-11 rounded-xl bg-primary-50 border border-primary-100
+                        flex items-center justify-center text-xl flex-shrink-0 font-bold
+                        text-primary-500 overflow-hidden">
+          {shop.logo_url
+            ? <img src={shop.logo_url} alt={shop.name} className="w-full h-full object-cover" />
+            : shop.name[0].toUpperCase()}
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <h3 className="font-bold text-gray-800 text-sm truncate">{shop.name}</h3>
+            {shop.is_new && (
+              <span className="text-xs bg-primary-500 text-white px-2 py-0.5 rounded-full font-semibold">
+                New
+              </span>
+            )}
+          </div>
+          {shop.location && (
+            <p className="text-xs text-gray-400 truncate mt-0.5">📍 {shop.location}</p>
+          )}
+          <div className="mt-1">
+            <Stars rating={shop.avg_rating} count={shop.review_count} />
+          </div>
+        </div>
+      </div>
+
+      {/* Product image grid preview */}
+      <div className="px-4 pb-3">
+        <div className="grid grid-cols-4 gap-1 rounded-xl overflow-hidden h-20">
+          {[0,1,2,3].map(i => (
+            <div key={i} className="bg-gray-50 flex items-center justify-center overflow-hidden">
+              {shop.preview_images[i] ? (
+                <img src={shop.preview_images[i]} alt=""
+                  className="w-full h-full object-cover" />
+              ) : (
+                <span className="text-lg">{placeholders[i]}</span>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Footer: items sold + visit */}
+      <div className="px-4 pb-4 flex items-center justify-between">
+        <span className="text-xs text-gray-500 font-medium">
+          {shop.total_products} item{shop.total_products !== 1 ? 's' : ''}
+        </span>
+        <Link to={`/shops/${shop.slug}`}
+          className="bg-primary-500 hover:bg-primary-600 text-white text-xs font-semibold
+                     px-4 py-1.5 rounded-lg transition-colors">
+          Visit Store
+        </Link>
+      </div>
+    </div>
+  )
+}
+
+// ── Main page ─────────────────────────────────────────────────────────────────
 export default function HomePage() {
-  const [products, setProducts]     = useState([])
+  const [shops, setShops]           = useState([])
   const [categories, setCategories] = useState([])
   const [loading, setLoading]       = useState(true)
+  const [activeCat, setActiveCat]   = useState(null)   // null = All
   const [search, setSearch]         = useState('')
   const navigate                    = useNavigate()
   const { isLoggedIn, isSeller, isAdmin, user } = useAuth()
@@ -29,11 +116,11 @@ export default function HomePage() {
   useEffect(() => {
     const load = async () => {
       try {
-        const [prodRes, catRes] = await Promise.all([
-          productsAPI.list({ page_size: 20 }),
+        const [shopRes, catRes] = await Promise.all([
+          sellersAPI.allShops(),
           productsAPI.categories(),
         ])
-        setProducts(prodRes.data.products || [])
+        setShops(shopRes.data || [])
         setCategories(catRes.data || [])
       } catch (e) {
         console.error(e)
@@ -49,224 +136,259 @@ export default function HomePage() {
     if (search.trim()) navigate(`/products?search=${encodeURIComponent(search)}`)
   }
 
-  const renderCTA = () => {
-    if (isAdmin) return (
-      <section className="mt-12 rounded-3xl bg-gradient-to-r from-gray-800 to-gray-900
-                           text-white p-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div>
-          <p className="text-sm text-gray-400 mb-1">Admin Panel</p>
-          <h2 className="text-2xl font-bold">Welcome back, {user?.full_name?.split(' ')[0]} 👋</h2>
-          <p className="text-gray-300 mt-1">Review seller applications and manage the platform</p>
-        </div>
-        <Link to="/admin" className="btn-primary whitespace-nowrap px-8 py-3 text-base">
-          Open Admin Panel
-        </Link>
-      </section>
-    )
-
+  // ── Sidebar CTA based on role ──────────────────────────────────────────────
+  const renderSidebarCTA = () => {
     if (isSeller) return (
-      <section className="mt-12 rounded-3xl bg-gradient-to-r from-primary-500 to-primary-700
-                           text-white p-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div>
-          <p className="text-sm text-primary-200 mb-1">Seller Dashboard</p>
-          <h2 className="text-2xl font-bold">Welcome back, {user?.full_name?.split(' ')[0]} 👋</h2>
-          <p className="text-primary-100 mt-1">Manage your products and incoming orders</p>
-        </div>
-        <Link to="/seller/dashboard" className="bg-white text-primary-600 hover:bg-primary-50
-                                                font-bold px-8 py-3 rounded-xl transition-colors whitespace-nowrap">
+      <div className="mt-4 bg-gradient-to-br from-primary-500 to-primary-700
+                      rounded-2xl p-4 text-white">
+        <p className="text-xs text-primary-200 mb-1">Your Dashboard</p>
+        <p className="font-bold text-sm">Welcome back!</p>
+        <Link to="/seller/dashboard"
+          className="mt-3 block text-center bg-white text-primary-600
+                     font-semibold text-xs py-2 rounded-lg hover:bg-primary-50 transition-colors">
           Go to Dashboard
         </Link>
-      </section>
+      </div>
     )
-
-    if (isLoggedIn) return (
-      <section className="mt-12 rounded-3xl bg-gradient-to-r from-blue-500 to-indigo-600
-                           text-white p-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <div>
-          <p className="text-sm text-blue-200 mb-1">My Account</p>
-          <h2 className="text-2xl font-bold">Welcome back, {user?.full_name?.split(' ')[0]} 👋</h2>
-          <p className="text-blue-100 mt-1">Check your orders or keep browsing</p>
-        </div>
-        <div className="flex gap-3">
-          <Link to="/orders" className="bg-white text-blue-600 hover:bg-blue-50
-                                        font-bold px-6 py-2.5 rounded-xl transition-colors">
-            My Orders
-          </Link>
-          <Link to="/products" className="border-2 border-white text-white hover:bg-white/10
-                                          font-bold px-6 py-2.5 rounded-xl transition-colors">
-            Browse
-          </Link>
-        </div>
-      </section>
+    if (isAdmin) return (
+      <div className="mt-4 bg-gradient-to-br from-gray-800 to-gray-900
+                      rounded-2xl p-4 text-white">
+        <p className="text-xs text-gray-400 mb-1">Admin Panel</p>
+        <p className="font-bold text-sm">Manage Platform</p>
+        <Link to="/admin"
+          className="mt-3 block text-center bg-primary-500 text-white
+                     font-semibold text-xs py-2 rounded-lg hover:bg-primary-600 transition-colors">
+          Open Admin Panel
+        </Link>
+      </div>
     )
-
     return (
-      <section className="mt-12 grid grid-cols-1 sm:grid-cols-2 gap-5">
-        <div className="rounded-3xl bg-gradient-to-br from-primary-500 to-primary-700
-                        text-white p-7 flex flex-col justify-between min-h-40">
-          <div>
-            <span className="text-3xl">🛍️</span>
-            <h2 className="text-xl font-bold mt-2">Start Shopping</h2>
-            <p className="text-primary-100 text-sm mt-1">
-              Herrega bilisaa uumi, dukkaana naannoo irraa bitadhu
-            </p>
-          </div>
-          <Link to="/register"
-            className="mt-4 bg-white text-primary-600 hover:bg-primary-50 font-bold
-                       px-6 py-2.5 rounded-xl transition-colors self-start text-sm">
-            Create Account →
-          </Link>
-        </div>
-        <div className="rounded-3xl bg-gradient-to-br from-gray-800 to-gray-900
-                        text-white p-7 flex flex-col justify-between min-h-40">
-          <div>
-            <span className="text-3xl">🏪</span>
-            <h2 className="text-xl font-bold mt-2">Sell on Gabaa</h2>
-            <p className="text-gray-300 text-sm mt-1">
-              Dukkaana kee galmeessi, maamiltoota hedduutti gurguri
-            </p>
-          </div>
-          <Link to="/seller/register"
-            className="mt-4 bg-primary-500 hover:bg-primary-600 text-white font-bold
-                       px-6 py-2.5 rounded-xl transition-colors self-start text-sm">
-            Register Shop →
-          </Link>
-        </div>
-      </section>
+      <div className="mt-4 bg-gradient-to-br from-primary-500 to-primary-700
+                      rounded-2xl p-4 text-white">
+        <p className="text-xs text-primary-200 font-medium mb-1">🏪 Become a Seller</p>
+        <p className="text-sm text-primary-100 leading-snug">
+          Dukkaana kee galmeessi, maamiltoota hedduutti gurguri
+        </p>
+        <Link to="/seller/register"
+          className="mt-3 block text-center bg-white text-primary-600
+                     font-semibold text-xs py-2 rounded-lg hover:bg-primary-50 transition-colors">
+          Get Started
+        </Link>
+      </div>
     )
   }
+
+  // ── Filter shops by selected category's shop_type ──────────────────────────
+  // Map category id → shop_type string for filtering
+  const CAT_TO_SHOPTYPE = {
+    1:  'clothing_fashion',
+    2:  'shoes_footwear',
+    3:  'electronics',
+    4:  'books_education',
+    5:  'home_living',
+    6:  null,                // Bags & Leather — no matching shop_type, show all
+    8:  'jewelry_accessories',
+    10: 'sports_fitness',
+  }
+
+  const filteredShops = activeCat
+    ? shops.filter(s => {
+        const targetType = CAT_TO_SHOPTYPE[activeCat]
+        return targetType ? s.shop_type === targetType : true
+      })
+    : shops
+
+  const featuredShops = filteredShops.filter(s => s.avg_rating >= 4 || s.total_products >= 3)
+  const allShops      = filteredShops
 
   return (
     <div className="bg-gray-50 min-h-screen">
 
-      {/* ── Hero Section ── */}
-      <section className="bg-gradient-to-br from-primary-600 via-primary-500 to-orange-400">
-        <div className="max-w-7xl mx-auto px-4 py-12 sm:py-16">
-          <div className="max-w-2xl">
-            <p className="text-primary-100 text-sm font-medium mb-2 tracking-wide uppercase">
-              Gedo Online Marketplace
-            </p>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight mb-4">
-              Shop from Local<br />Ethiopian Sellers
+      {/* ── Thin hero banner ── */}
+      <div className="bg-gradient-to-r from-primary-600 to-primary-500 text-white">
+        <div className="max-w-7xl mx-auto px-4 py-5 flex flex-col sm:flex-row
+                        items-center justify-between gap-3">
+          <div>
+            <h1 className="text-lg sm:text-xl font-bold">
+              Gabaa — Gedo Online Marketplace
             </h1>
-            <p className="text-primary-100 mb-8 text-base sm:text-lg max-w-md">
-              Discover products from verified local shops — clothing, shoes, electronics, and more.
+            <p className="text-primary-100 text-sm mt-0.5">
+              Kuusaa gabaa keessaa bitadhu · Shop from local Ethiopian sellers
             </p>
+          </div>
+          <form onSubmit={handleSearch} className="flex w-full sm:w-80">
+            <input value={search} onChange={e => setSearch(e.target.value)}
+              placeholder="Search products..."
+              className="flex-1 px-4 py-2 text-sm text-gray-800 rounded-l-xl outline-none" />
+            <button type="submit"
+              className="bg-gray-900 hover:bg-black px-4 py-2 rounded-r-xl text-sm font-semibold transition-colors">
+              🔍
+            </button>
+          </form>
         </div>
       </div>
-    </section>
 
-      <div className="max-w-7xl mx-auto px-4 py-8">
+      {/* ── Page body: sidebar + content ── */}
+      <div className="max-w-7xl mx-auto px-4 py-6 flex gap-6">
 
-        {/* ── Category pills ── */}
-        {categories.length > 0 && (
-          <section className="mb-8">
-            <div className="flex gap-2 flex-wrap">
-              <Link to="/products"
-                className="flex items-center gap-2 px-4 py-2 rounded-full bg-primary-500
-                           text-white text-sm font-medium shadow-sm hover:bg-primary-600 transition-colors">
-                🛍️ All Products
-              </Link>
-              {categories.map((cat, i) => {
-                const banner = CATEGORY_BANNERS[cat.id] || DEFAULT_BANNER
-                return (
-                  <Link key={cat.id}
-                    to={`/products?category_id=${cat.id}`}
-                    className="flex items-center gap-2 px-4 py-2 rounded-full bg-white
-                               border border-gray-200 text-sm font-medium text-gray-700
-                               hover:border-primary-400 hover:text-primary-500 transition-colors shadow-sm">
-                    {banner.icon} {cat.name}
-                  </Link>
-                )
-              })}
+        {/* ── LEFT SIDEBAR ── */}
+        <aside className="hidden lg:flex flex-col w-52 flex-shrink-0">
+
+          {/* Categories */}
+          <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
+            <div className="px-4 py-3 border-b border-gray-100">
+              <h2 className="font-bold text-gray-800 text-sm">Categories</h2>
             </div>
-          </section>
-        )}
-
-        {/* ── Category banners ── */}
-        {categories.length > 0 && (
-          <section className="mb-10">
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
-              {categories.map((cat, i) => {
-                const banner = CATEGORY_BANNERS[cat.id] || DEFAULT_BANNER
-                const catProducts = products.filter(p => p.category_id === cat.id)
-                return (
-                  <Link key={cat.id} to={`/products?category_id=${cat.id}`}
-                    className={`${banner.bg} rounded-2xl p-5 flex flex-col justify-between
-                                min-h-28 hover:shadow-md transition-all duration-200 group`}>
-                    <div className="text-3xl">{banner.icon}</div>
-                    <div>
-                      <p className="font-bold text-gray-800 text-sm">{cat.name}</p>
-                      <p className="text-xs text-gray-500">{catProducts.length} products</p>
-                      <span className="text-xs font-semibold text-primary-500 group-hover:underline">
-                        Shop Now →
-                      </span>
-                    </div>
-                  </Link>
-                )
-              })}
-            </div>
-          </section>
-        )}
-
-        {/* ── Products grouped by category ── */}
-        {loading ? (
-          <LoadingSpinner />
-        ) : products.length === 0 ? (
-          <div className="text-center py-20">
-            <div className="text-6xl mb-4">🏪</div>
-            <h3 className="text-lg font-bold text-gray-700">No products yet</h3>
-            <p className="text-gray-400 text-sm mt-1">Sellers are setting up their shops</p>
+            <nav className="py-1">
+              <button
+                onClick={() => setActiveCat(null)}
+                className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors
+                  ${activeCat === null
+                    ? 'bg-primary-50 text-primary-600 font-semibold'
+                    : 'text-gray-600 hover:bg-gray-50'}`}>
+                <span className="text-base">🛍️</span>
+                All
+              </button>
+              {categories.map(cat => (
+                <button key={cat.id}
+                  onClick={() => setActiveCat(activeCat === cat.id ? null : cat.id)}
+                  className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors
+                    ${activeCat === cat.id
+                      ? 'bg-primary-50 text-primary-600 font-semibold'
+                      : 'text-gray-600 hover:bg-gray-50'}`}>
+                  <span className="text-base">{CAT_ICON[cat.id] || DEFAULT_ICON}</span>
+                  {cat.name}
+                </button>
+              ))}
+            </nav>
           </div>
-        ) : (
-          <>
-            {categories.map(cat => {
-              const catProds = products.filter(p => p.category_id === cat.id)
-              if (catProds.length === 0) return null
-              const banner = CATEGORY_BANNERS[cat.id] || DEFAULT_BANNER
-              return (
-                <section key={cat.id} className="mb-10">
-                  <div className="flex items-center justify-between mb-4">
-                    <h2 className="section-title">
-                      <span>{banner.icon}</span> {cat.name}
-                    </h2>
-                    <Link to={`/products?category_id=${cat.id}`}
-                      className="text-sm text-primary-500 hover:text-primary-600 font-medium
-                                 flex items-center gap-1">
-                      View all
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                      </svg>
+
+          {/* Sidebar CTA */}
+          {renderSidebarCTA()}
+        </aside>
+
+        {/* ── MAIN CONTENT ── */}
+        <main className="flex-1 min-w-0">
+
+          {/* Mobile category pills */}
+          <div className="lg:hidden mb-4 -mx-1 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
+            <button onClick={() => setActiveCat(null)}
+              className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full
+                          text-xs font-medium transition-colors border
+                          ${activeCat === null
+                            ? 'bg-primary-500 text-white border-primary-500'
+                            : 'bg-white text-gray-600 border-gray-200'}`}>
+              🛍️ All
+            </button>
+            {categories.map(cat => (
+              <button key={cat.id}
+                onClick={() => setActiveCat(activeCat === cat.id ? null : cat.id)}
+                className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full
+                            text-xs font-medium transition-colors border
+                            ${activeCat === cat.id
+                              ? 'bg-primary-500 text-white border-primary-500'
+                              : 'bg-white text-gray-600 border-gray-200'}`}>
+                {CAT_ICON[cat.id] || DEFAULT_ICON} {cat.name}
+              </button>
+            ))}
+          </div>
+
+          {loading ? (
+            <LoadingSpinner />
+          ) : allShops.length === 0 ? (
+            <div className="text-center py-24">
+              <div className="text-6xl mb-4">🏪</div>
+              <h3 className="text-lg font-bold text-gray-700">No shops yet</h3>
+              <p className="text-gray-400 text-sm mt-1">
+                {activeCat ? 'No shops in this category yet' : 'Sellers are setting up their shops'}
+              </p>
+              {activeCat && (
+                <button onClick={() => setActiveCat(null)}
+                  className="mt-4 text-primary-500 text-sm font-medium hover:underline">
+                  View all shops →
+                </button>
+              )}
+            </div>
+          ) : (
+            <>
+              {/* ── Featured Stores ── */}
+              {featuredShops.length > 0 && (
+                <section className="mb-8">
+                  <div className="flex items-center justify-between mb-3">
+                    <div>
+                      <span className="text-xs text-primary-500 font-semibold uppercase tracking-wide">
+                        ✦ Featured
+                      </span>
+                      <h2 className="text-lg font-bold text-gray-800">Top Stores</h2>
+                    </div>
+                    <Link to="/products"
+                      className="text-sm text-primary-500 hover:text-primary-600 font-medium flex items-center gap-1">
+                      View All →
                     </Link>
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
-                    {catProds.slice(0, 5).map(p => <ProductCard key={p.id} product={p} />)}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                    {featuredShops.slice(0, 3).map(shop => (
+                      <ShopCard key={shop.id} shop={shop} />
+                    ))}
                   </div>
                 </section>
-              )
-            })}
+              )}
 
-            {/* Uncategorized */}
-            {(() => {
-              const un = products.filter(p => !p.category_id)
-              if (!un.length) return null
-              return (
-                <section className="mb-10">
-                  <div className="flex items-center justify-between mb-4">
-                    <h2 className="section-title">🛍️ Other Products</h2>
-                    <Link to="/products" className="text-sm text-primary-500 font-medium">View all →</Link>
+              {/* ── Divider with page indicator (cosmetic) ── */}
+              {featuredShops.length > 0 && allShops.length > 3 && (
+                <div className="flex items-center gap-2 mb-6">
+                  <div className="flex-1 h-px bg-gray-200" />
+                  <div className="flex gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-primary-500" />
+                    <span className="w-2 h-2 rounded-full bg-gray-200" />
+                    <span className="w-2 h-2 rounded-full bg-gray-200" />
                   </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
-                    {un.slice(0, 5).map(p => <ProductCard key={p.id} product={p} />)}
-                  </div>
-                </section>
-              )
-            })()}
-          </>
-        )}
+                  <div className="flex-1 h-px bg-gray-200" />
+                </div>
+              )}
 
-        {/* ── CTA section ── */}
-        {renderCTA()}
+              {/* ── All Stores ── */}
+              <section>
+                <div className="flex items-center justify-between mb-3">
+                  <h2 className="text-lg font-bold text-gray-800">
+                    {activeCat
+                      ? `${CAT_ICON[activeCat] || DEFAULT_ICON} ${categories.find(c => c.id === activeCat)?.name || ''} Stores`
+                      : 'All Stores'}
+                    <span className="ml-2 text-sm font-normal text-gray-400">
+                      ({allShops.length})
+                    </span>
+                  </h2>
+                  <Link to="/products"
+                    className="text-sm text-primary-500 hover:text-primary-600 font-medium">
+                    Browse Products →
+                  </Link>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                  {allShops.map(shop => (
+                    <ShopCard key={shop.id} shop={shop} />
+                  ))}
+                </div>
+              </section>
+
+              {/* ── Bottom CTA for mobile ── */}
+              {!isSeller && !isAdmin && !isLoggedIn && (
+                <div className="lg:hidden mt-8 bg-gradient-to-br from-primary-500 to-primary-700
+                                rounded-2xl p-6 text-white text-center">
+                  <p className="text-2xl mb-2">🏪</p>
+                  <h3 className="font-bold text-lg">Become a Seller</h3>
+                  <p className="text-primary-100 text-sm mt-1 mb-4">
+                    Dukkaana kee galmeessi, maamiltoota hedduutti gurguri
+                  </p>
+                  <Link to="/seller/register"
+                    className="inline-block bg-white text-primary-600 font-bold
+                               px-6 py-2.5 rounded-xl hover:bg-primary-50 transition-colors">
+                    Get Started →
+                  </Link>
+                </div>
+              )}
+            </>
+          )}
+        </main>
       </div>
     </div>
   )
