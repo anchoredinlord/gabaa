@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { productsAPI } from '../utils/api'
 
@@ -10,6 +10,8 @@ export default function AddProductPage() {
   const [loading, setLoading]   = useState(false)
   const [error, setError]       = useState('')
   const [imageFile, setImageFile] = useState(null)
+  // Store original values so we only send changed fields on edit
+  const originalRef = useRef(null)
 
   const [form, setForm] = useState({
     name: '', description: '', price: '', stock_quantity: '',
@@ -19,13 +21,41 @@ export default function AddProductPage() {
   useEffect(() => {
     productsAPI.categories().then(r => setCategories(r.data))
     if (isEdit) {
-      productsAPI.get(id).then(r => {
-        const p = r.data
-        setForm({
-          name: p.name, description: p.description || '',
-          price: p.price, stock_quantity: p.stock_quantity,
-          category_id: p.category_id || '', available_sizes: p.available_sizes || '',
-          available_colors: p.available_colors || '', status: p.status,
+      // The public GET /products/:id only returns active products.
+      // For editing, the seller dashboard passes the full product via state,
+      // but we also fetch from myProducts to support direct URL access.
+      productsAPI.myProducts().then(r => {
+        const p = r.data.find(prod => String(prod.id) === String(id))
+        if (p) {
+          const values = {
+            name: p.name,
+            description: p.description || '',
+            price: String(p.price),
+            stock_quantity: String(p.stock_quantity),
+            category_id: p.category_id ? String(p.category_id) : '',
+            available_sizes: p.available_sizes || '',
+            available_colors: p.available_colors || '',
+            status: p.status,
+          }
+          setForm(values)
+          originalRef.current = values
+        }
+      }).catch(() => {
+        // Fallback: try public endpoint (works for active products)
+        productsAPI.get(id).then(r => {
+          const p = r.data
+          const values = {
+            name: p.name,
+            description: p.description || '',
+            price: String(p.price),
+            stock_quantity: String(p.stock_quantity),
+            category_id: p.category_id ? String(p.category_id) : '',
+            available_sizes: p.available_sizes || '',
+            available_colors: p.available_colors || '',
+            status: p.status,
+          }
+          setForm(values)
+          originalRef.current = values
         })
       })
     }
@@ -38,17 +68,49 @@ export default function AddProductPage() {
     setLoading(true)
     setError('')
     try {
-      const payload = {
-        ...form,
-        price: parseFloat(form.price),
-        stock_quantity: parseInt(form.stock_quantity),
-        category_id: form.category_id ? parseInt(form.category_id) : null,
-      }
-
       let productId = id
+
       if (isEdit) {
-        await productsAPI.update(id, payload)
+        // Only send fields the seller actually changed
+        const original = originalRef.current || {}
+        const changed = {}
+        if (form.name !== original.name)
+          changed.name = form.name
+        if (form.description !== original.description)
+          changed.description = form.description
+        if (form.price !== original.price && form.price !== '')
+          changed.price = parseFloat(form.price)
+        if (form.stock_quantity !== original.stock_quantity && form.stock_quantity !== '')
+          changed.stock_quantity = parseInt(form.stock_quantity)
+        if (form.category_id !== original.category_id)
+          changed.category_id = form.category_id ? parseInt(form.category_id) : null
+        if (form.available_sizes !== original.available_sizes)
+          changed.available_sizes = form.available_sizes
+        if (form.available_colors !== original.available_colors)
+          changed.available_colors = form.available_colors
+        if (form.status !== original.status)
+          changed.status = form.status
+
+        if (Object.keys(changed).length > 0) {
+          await productsAPI.update(id, changed)
+        }
       } else {
+        // Creating: all required fields must be present
+        if (!form.name || form.price === '' || form.stock_quantity === '') {
+          setError('Name, Price, and Stock are required')
+          setLoading(false)
+          return
+        }
+        const payload = {
+          name: form.name,
+          description: form.description,
+          price: parseFloat(form.price),
+          stock_quantity: parseInt(form.stock_quantity),
+          category_id: form.category_id ? parseInt(form.category_id) : null,
+          available_sizes: form.available_sizes,
+          available_colors: form.available_colors,
+          status: form.status,
+        }
         const res = await productsAPI.create(payload)
         productId = res.data.id
       }
@@ -73,10 +135,18 @@ export default function AddProductPage() {
       </h1>
 
       <form onSubmit={handleSubmit} className="card p-6 space-y-4">
+        {isEdit && (
+          <p className="text-xs text-gray-400 bg-gray-50 rounded-lg p-3">
+            ✏️ Only fill in the fields you want to change. Leave others as-is.
+          </p>
+        )}
+
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Product Name *</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            Product Name {!isEdit && '*'}
+          </label>
           <input name="name" value={form.name} onChange={update}
-            required className="input-field" placeholder="e.g. Classic Brown Leather Shoes" />
+            required={!isEdit} className="input-field" placeholder="e.g. Classic Brown Leather Shoes" />
         </div>
 
         <div>
@@ -87,14 +157,18 @@ export default function AddProductPage() {
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Price (ETB) *</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Price (ETB) {!isEdit && '*'}
+            </label>
             <input name="price" type="number" step="0.01" min="1" value={form.price} onChange={update}
-              required className="input-field" placeholder="0.00" />
+              required={!isEdit} className="input-field" placeholder="0.00" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Stock *</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Stock {!isEdit && '*'}
+            </label>
             <input name="stock_quantity" type="number" min="0" value={form.stock_quantity} onChange={update}
-              required className="input-field" placeholder="0" />
+              required={!isEdit} className="input-field" placeholder="0" />
           </div>
         </div>
 

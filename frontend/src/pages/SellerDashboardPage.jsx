@@ -127,7 +127,7 @@ export default function SellerDashboardPage() {
       const res = await productsAPI.myProducts()
       setProducts(res.data)
     } catch (e) {
-      alert('Could not delete image')
+      alert(e.response?.data?.detail || 'Could not delete image')
     }
   }
 
