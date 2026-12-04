@@ -7,11 +7,13 @@ import LoadingSpinner from '../components/LoadingSpinner'
 
 // Category banner config — icon + gradient for each category
 const CATEGORY_BANNERS = {
-  1: { icon: '👟', gradient: 'from-orange-400 to-rose-500',  bg: 'bg-orange-50' },
-  2: { icon: '👗', gradient: 'from-purple-400 to-pink-500',  bg: 'bg-purple-50' },
-  3: { icon: '📱', gradient: 'from-blue-400 to-cyan-500',    bg: 'bg-blue-50'   },
-  4: { icon: '🏠', gradient: 'from-green-400 to-teal-500',   bg: 'bg-green-50'  },
-  5: { icon: '💍', gradient: 'from-yellow-400 to-amber-500', bg: 'bg-yellow-50' },
+  1: { icon: '👗', gradient: 'from-purple-400 to-pink-500',  bg: 'bg-purple-50' },   // Traditional Clothing
+  2: { icon: '👟', gradient: 'from-orange-400 to-rose-500',  bg: 'bg-orange-50' },   // Shoes
+  3: { icon: '📱', gradient: 'from-blue-400 to-cyan-500',    bg: 'bg-blue-50'   },   // Electronics
+  4: { icon: '📚', gradient: 'from-green-400 to-teal-500',   bg: 'bg-green-50'  },   // Books
+  5: { icon: '🏠', gradient: 'from-yellow-400 to-amber-500', bg: 'bg-yellow-50' },   // Home & Kitchen
+  6: { icon: '💼', gradient: 'from-gray-700 to-gray-900',    bg: 'bg-gray-50'   },   // Bags & Leather
+  8: { icon: '💍', gradient: 'from-pink-400 to-rose-500',    bg: 'bg-pink-50'   },   // Jewellery
 }
 const DEFAULT_BANNER = { icon: '🛍️', gradient: 'from-gray-400 to-gray-600', bg: 'bg-gray-50' }
 
@@ -120,7 +122,7 @@ export default function HomePage() {
             <span className="text-3xl">🏪</span>
             <h2 className="text-xl font-bold mt-2">Sell on Gabaa</h2>
             <p className="text-gray-300 text-sm mt-1">
-              Dukkaana kee galmeessi, maamiltoota hedduutti goor
+              Dukkaana kee galmeessi, maamiltoota hedduutti gurguri
             </p>
           </div>
           <Link to="/seller/register"
@@ -183,8 +185,8 @@ export default function HomePage() {
         {/* ── Category banners ── */}
         {categories.length > 0 && (
           <section className="mb-10">
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-              {categories.slice(0, 4).map((cat, i) => {
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
+              {categories.map((cat, i) => {
                 const banner = CATEGORY_BANNERS[cat.id] || DEFAULT_BANNER
                 const catProducts = products.filter(p => p.category_id === cat.id)
                 return (

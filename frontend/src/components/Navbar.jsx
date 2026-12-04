@@ -35,11 +35,11 @@ export default function Navbar() {
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2 flex-shrink-0 mr-2">
             <div className="w-8 h-8 bg-primary-500 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-sm">ጋ</span>
+              <span className="text-white font-bold text-sm">G</span>
             </div>
             <div className="hidden sm:block">
               <span className="text-lg font-bold text-gray-800">Gabaa</span>
-              <span className="text-xs text-gray-400 block leading-none">ጋባ</span>
+              <span className="text-xs text-gray-400 block leading-none">Geba</span>
             </div>
           </Link>
 
