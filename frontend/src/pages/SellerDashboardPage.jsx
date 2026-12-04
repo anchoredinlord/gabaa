@@ -100,8 +100,11 @@ export default function SellerDashboardPage() {
     try {
       await productsAPI.delete(product.id)
       setProducts(prev => prev.filter(p => p.id !== product.id))
+      alert(`✅ "${product.name}" deleted successfully`)
     } catch (e) {
-      alert(e.response?.data?.detail || 'Could not delete product')
+      console.error('Delete product error:', e)
+      const errorMsg = e.response?.data?.detail || e.message || 'Could not delete product'
+      alert(`❌ Error deleting product:\n${errorMsg}`)
     }
   }
 
@@ -126,8 +129,11 @@ export default function SellerDashboardPage() {
       await productsAPI.deleteImage(productId, imageId)
       const res = await productsAPI.myProducts()
       setProducts(res.data)
+      alert('✅ Image deleted successfully')
     } catch (e) {
-      alert(e.response?.data?.detail || 'Could not delete image')
+      console.error('Delete image error:', e)
+      const errorMsg = e.response?.data?.detail || e.message || 'Could not delete image'
+      alert(`❌ Error deleting image:\n${errorMsg}`)
     }
   }
 
