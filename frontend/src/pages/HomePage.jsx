@@ -249,6 +249,33 @@ export default function HomePage() {
         </div>
       </div>
 
+      {/* ── Mobile category pills — below hero, above content ── */}
+      {categories.length > 0 && (
+        <div className="lg:hidden bg-white border-b border-gray-100 shadow-sm">
+          <div className="max-w-7xl mx-auto px-4 py-2.5 flex gap-2 overflow-x-auto scrollbar-hide">
+            <button onClick={() => setActiveCat(null)}
+              className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full
+                          text-xs font-medium transition-colors border
+                          ${activeCat === null
+                            ? 'bg-primary-500 text-white border-primary-500'
+                            : 'bg-gray-50 text-gray-600 border-gray-200'}`}>
+              🛍️ All
+            </button>
+            {categories.map(cat => (
+              <button key={cat.id}
+                onClick={() => setActiveCat(activeCat === cat.id ? null : cat.id)}
+                className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full
+                            text-xs font-medium transition-colors border
+                            ${activeCat === cat.id
+                              ? 'bg-primary-500 text-white border-primary-500'
+                              : 'bg-gray-50 text-gray-600 border-gray-200'}`}>
+                {CAT_ICON[cat.id] || DEFAULT_ICON} {cat.name}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* ── Page body: sidebar + content ── */}
       <div className="max-w-7xl mx-auto px-4 py-6 flex gap-6">
 
@@ -290,29 +317,6 @@ export default function HomePage() {
 
         {/* ── MAIN CONTENT ── */}
         <main className="flex-1 min-w-0">
-
-          {/* Mobile category pills */}
-          <div className="lg:hidden mb-4 -mx-1 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
-            <button onClick={() => setActiveCat(null)}
-              className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full
-                          text-xs font-medium transition-colors border
-                          ${activeCat === null
-                            ? 'bg-primary-500 text-white border-primary-500'
-                            : 'bg-white text-gray-600 border-gray-200'}`}>
-              🛍️ All
-            </button>
-            {categories.map(cat => (
-              <button key={cat.id}
-                onClick={() => setActiveCat(activeCat === cat.id ? null : cat.id)}
-                className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full
-                            text-xs font-medium transition-colors border
-                            ${activeCat === cat.id
-                              ? 'bg-primary-500 text-white border-primary-500'
-                              : 'bg-white text-gray-600 border-gray-200'}`}>
-                {CAT_ICON[cat.id] || DEFAULT_ICON} {cat.name}
-              </button>
-            ))}
-          </div>
 
           {loading ? (
             <LoadingSpinner />
@@ -393,34 +397,48 @@ export default function HomePage() {
 
               {/* ── Bottom CTAs for mobile ── */}
               {!isSeller && !isAdmin && (
-                <div className="lg:hidden mt-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="lg:hidden mt-8 grid grid-cols-2 gap-3">
                   {/* Shopping card — always shown to non-sellers */}
                   <div className="bg-gradient-to-br from-blue-500 to-indigo-600
-                                  rounded-2xl p-6 text-white">
-                    <p className="text-2xl mb-2">🛍️</p>
-                    <h3 className="font-bold text-base">Start Shopping</h3>
-                    <p className="text-blue-100 text-sm mt-1 mb-4 leading-snug">
+                                  rounded-2xl p-4 text-white">
+                    <p className="text-xl mb-1">🛍️</p>
+                    <h3 className="font-bold text-sm">Start Shopping</h3>
+                    <p className="text-blue-100 text-xs mt-1 mb-3 leading-snug">
                       Herrega bilisaa uumi, dukkaana naannoo irraa bitadhu
                     </p>
                     <Link to={isLoggedIn ? '/products' : '/register'}
                       className="inline-block bg-white text-blue-600 font-bold
-                                 px-5 py-2 rounded-xl hover:bg-blue-50 transition-colors text-sm">
-                      {isLoggedIn ? 'Browse Products →' : 'Create Account →'}
+                                 px-3 py-1.5 rounded-lg hover:bg-blue-50 transition-colors text-xs">
+                      {isLoggedIn ? 'Browse →' : 'Sign Up →'}
                     </Link>
                   </div>
-                  {/* Seller card — only for guests */}
-                  {!isLoggedIn && (
+                  {/* Seller card — only for guests, same col */}
+                  {!isLoggedIn ? (
                     <div className="bg-gradient-to-br from-primary-500 to-primary-700
-                                    rounded-2xl p-6 text-white">
-                      <p className="text-2xl mb-2">🏪</p>
-                      <h3 className="font-bold text-base">Become a Seller</h3>
-                      <p className="text-primary-100 text-sm mt-1 mb-4 leading-snug">
+                                    rounded-2xl p-4 text-white">
+                      <p className="text-xl mb-1">🏪</p>
+                      <h3 className="font-bold text-sm">Sell on Gabaa</h3>
+                      <p className="text-primary-100 text-xs mt-1 mb-3 leading-snug">
                         Dukkaana kee galmeessi, maamiltoota hedduutti gurguri
                       </p>
                       <Link to="/seller/register"
                         className="inline-block bg-white text-primary-600 font-bold
-                                   px-5 py-2 rounded-xl hover:bg-primary-50 transition-colors text-sm">
+                                   px-3 py-1.5 rounded-lg hover:bg-primary-50 transition-colors text-xs">
                         Get Started →
+                      </Link>
+                    </div>
+                  ) : (
+                    <div className="bg-gradient-to-br from-primary-500 to-primary-700
+                                    rounded-2xl p-4 text-white">
+                      <p className="text-xl mb-1">🏪</p>
+                      <h3 className="font-bold text-sm">Sell on Gabaa</h3>
+                      <p className="text-primary-100 text-xs mt-1 mb-3 leading-snug">
+                        Dukkaana kee galmeessi, maamiltoota hedduutti gurguri
+                      </p>
+                      <Link to="/seller/register"
+                        className="inline-block bg-white text-primary-600 font-bold
+                                   px-3 py-1.5 rounded-lg hover:bg-primary-50 transition-colors text-xs">
+                        Open Shop →
                       </Link>
                     </div>
                   )}
