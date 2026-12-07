@@ -125,3 +125,14 @@ export const reviewsAPI = {
   submitReview:      (productId, data) => api.post(`/reviews/products/${productId}`, data),
   deleteReview:      (reviewId)        => api.delete(`/reviews/${reviewId}`),
 }
+
+export const adminAPI = {
+  sellers:        (params) => api.get('/sellers/admin/all', { params }),
+  reviewSeller:   (id, data) => api.put(`/sellers/admin/${id}/review`, data),
+  users:          ()       => api.get('/auth/admin/users'),
+  orders:         ()       => api.get('/orders/admin/all'),
+  categories:     ()       => api.get('/products/categories'),
+  addCategory:    (data)   => api.post('/products/categories', data),
+  deleteCategory: (id)     => api.delete(`/products/categories/${id}`),
+  products:       (params) => api.get('/products/', { params }),
+}

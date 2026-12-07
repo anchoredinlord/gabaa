@@ -100,3 +100,34 @@ async def upload_avatar(
     Allowed types: jpg, jpeg, png, webp. Maximum size: 3MB.
     """
     return await upload_user_avatar(db=db, user=current_user, file=file)
+
+
+# ── Admin endpoints ───────────────────────────────────────────────────────────
+
+from app.core.deps import require_admin as _require_admin
+
+@router.get(
+    "/admin/users",
+    summary="[Admin] List all users",
+)
+def admin_list_users(
+    skip: int = 0,
+    limit: int = 200,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(_require_admin),
+):
+    """Admin only. Returns all users on the platform."""
+    from app.models.user import User as UserModel
+    users = db.query(UserModel).order_by(UserModel.created_at.desc()).offset(skip).limit(limit).all()
+    return [
+        {
+            "id": u.id,
+            "full_name": u.full_name,
+            "email": u.email,
+            "username": u.username,
+            "role": u.role,
+            "is_active": u.is_active,
+            "created_at": u.created_at.isoformat() if u.created_at else None,
+        }
+        for u in users
+    ]
