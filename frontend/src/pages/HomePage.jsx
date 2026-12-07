@@ -14,6 +14,8 @@ const CAT_ICON = {
   6:  '💼',   // Bags & Leather
   8:  '💍',   // Jewellery
   10: '⚽',   // Sports & Fitness
+  11: '👔',   // Men's Fashion
+  12: '🍼',   // Baby's Fashion
 }
 const DEFAULT_ICON = '🛍️'
 

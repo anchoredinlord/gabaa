@@ -18,6 +18,8 @@ import SellerRegisterPage    from './pages/SellerRegisterPage'
 import SellerDashboardPage   from './pages/SellerDashboardPage'
 import AddProductPage        from './pages/AddProductPage'
 import AdminDashboardPage    from './pages/AdminDashboardPage'
+import AboutPage             from './pages/AboutPage'
+import HowItWorksPage        from './pages/HowItWorksPage'
 
 // Route guards
 function RequireAuth({ children }) {
@@ -56,6 +58,8 @@ export default function App() {
           <Route path="/login"             element={<LoginPage />} />
           <Route path="/register"          element={<RegisterPage />} />
           <Route path="/seller/register"   element={<SellerRegisterPage />} />
+          <Route path="/about"             element={<AboutPage />} />
+          <Route path="/how-it-works"      element={<HowItWorksPage />} />
 
           {/* Requires login */}
           <Route path="/cart"     element={<RequireAuth><CartPage /></RequireAuth>} />
@@ -107,8 +111,8 @@ export default function App() {
             <div>
               <h3 className="text-white font-bold text-sm mb-4">Get to Know Us</h3>
               <ul className="space-y-2.5 text-sm">
-                <li><Link to="/"               className="hover:text-white hover:underline transition-colors">About Gabaa</Link></li>
-                <li><Link to="/products"        className="hover:text-white hover:underline transition-colors">Browse Products</Link></li>
+                <li><Link to="/about"          className="hover:text-white hover:underline transition-colors">About Gabaa</Link></li>
+                <li><Link to="/how-it-works"   className="hover:text-white hover:underline transition-colors">How It Works</Link></li>
                 <li><Link to="/seller/register" className="hover:text-white hover:underline transition-colors">Sell on Gabaa</Link></li>
                 <li><a href="mailto:support@gabaa.et" className="hover:text-white hover:underline transition-colors">Contact Us</a></li>
               </ul>
@@ -118,11 +122,13 @@ export default function App() {
             <div>
               <h3 className="text-white font-bold text-sm mb-4">Shop with Us</h3>
               <ul className="space-y-2.5 text-sm">
-                <li><Link to="/products"              className="hover:text-white hover:underline transition-colors">All Products</Link></li>
-                <li><Link to="/products?category_id=1" className="hover:text-white hover:underline transition-colors">Traditional Clothing</Link></li>
-                <li><Link to="/products?category_id=3" className="hover:text-white hover:underline transition-colors">Electronics</Link></li>
-                <li><Link to="/products?category_id=2" className="hover:text-white hover:underline transition-colors">Shoes</Link></li>
-                <li><Link to="/products?category_id=8" className="hover:text-white hover:underline transition-colors">Jewellery</Link></li>
+                <li><Link to="/products"                className="hover:text-white hover:underline transition-colors">All Products</Link></li>
+                <li><Link to="/products?category_id=1"  className="hover:text-white hover:underline transition-colors">Traditional Clothing</Link></li>
+                <li><Link to="/products?category_id=11" className="hover:text-white hover:underline transition-colors">Men's Fashion</Link></li>
+                <li><Link to="/products?category_id=12" className="hover:text-white hover:underline transition-colors">Baby's Fashion</Link></li>
+                <li><Link to="/products?category_id=3"  className="hover:text-white hover:underline transition-colors">Electronics</Link></li>
+                <li><Link to="/products?category_id=2"  className="hover:text-white hover:underline transition-colors">Shoes</Link></li>
+                <li><Link to="/products?category_id=8"  className="hover:text-white hover:underline transition-colors">Jewellery</Link></li>
                 <li><Link to="/products?category_id=10" className="hover:text-white hover:underline transition-colors">Sports & Fitness</Link></li>
               </ul>
             </div>
@@ -139,50 +145,28 @@ export default function App() {
               </ul>
             </div>
 
-            {/* Column 4 — Sell & Help */}
+            {/* Column 4 — Sell & Delivery */}
             <div>
               <h3 className="text-white font-bold text-sm mb-4">Sell on Gabaa</h3>
-              <ul className="space-y-2.5 text-sm">
-                <li><Link to="/seller/register"   className="hover:text-white hover:underline transition-colors">Register Your Shop</Link></li>
-                <li><Link to="/seller/dashboard"  className="hover:text-white hover:underline transition-colors">Seller Dashboard</Link></li>
-                <li><Link to="/seller/register"   className="hover:text-white hover:underline transition-colors">How It Works</Link></li>
+              <ul className="space-y-2.5 text-sm mb-5">
+                <li><Link to="/seller/register"  className="hover:text-white hover:underline transition-colors">Register Your Shop</Link></li>
+                <li><Link to="/seller/dashboard" className="hover:text-white hover:underline transition-colors">Seller Dashboard</Link></li>
+                <li><Link to="/how-it-works"     className="hover:text-white hover:underline transition-colors">How It Works</Link></li>
               </ul>
 
               {/* Delivery info */}
-              <div className="mt-5 bg-gray-700 rounded-xl p-3 text-xs text-gray-300 leading-relaxed">
+              <div className="bg-gray-700 rounded-xl p-3 text-xs text-gray-300 leading-relaxed">
                 <p className="text-white font-semibold mb-1">📦 Delivery Info</p>
                 <p>Orders are fulfilled by individual sellers. Contact your seller after checkout for pickup or delivery arrangements.</p>
               </div>
             </div>
           </div>
 
-          {/* ── Divider + logo ── */}
-          <div className="border-t border-gray-700 py-6">
-            <div className="max-w-7xl mx-auto px-4 flex flex-col items-center gap-3">
-              <Link to="/" className="flex items-center gap-2">
-                <div className="w-8 h-8 bg-primary-500 rounded-lg flex items-center justify-center">
-                  <span className="text-white font-bold text-sm">G</span>
-                </div>
-                <span className="text-white font-bold text-lg">Gabaa</span>
-              </Link>
-              <p className="text-xs text-gray-400 text-center max-w-md">
-                Gabaa is an Ethiopian multi-vendor online marketplace connecting local sellers
-                with buyers across the Gedo region and beyond.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* ── Bottom legal strip ── */}
-        <div className="bg-gray-900 text-gray-500 text-xs py-4">
-          <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row
-                          items-center justify-between gap-2 flex-wrap">
-            <p>© 2026 Gabaa — Ethiopian Online Marketplace. All rights reserved.</p>
-            <div className="flex items-center gap-4 flex-wrap">
-              <span className="hover:text-gray-300 cursor-pointer transition-colors">Privacy Notice</span>
-              <span className="hover:text-gray-300 cursor-pointer transition-colors">Conditions of Use</span>
-              <span className="hover:text-gray-300 cursor-pointer transition-colors">Customer Service</span>
-            </div>
+          {/* ── Simple copyright strip ── */}
+          <div className="border-t border-gray-700 py-5">
+            <p className="text-center text-xs text-gray-500">
+              © 2026 Gabaa — Ethiopian Online Marketplace. All rights reserved.
+            </p>
           </div>
         </div>
 
