@@ -190,3 +190,36 @@ def update_my_seller_order(
         new_status=data.status,
         seller_note=data.seller_note,
     )
+
+
+# ── Admin endpoints ───────────────────────────────────────────────────────────
+
+from app.core.deps import require_admin
+
+@router.get(
+    "/admin/all",
+    summary="[Admin] List all orders on the platform",
+)
+def admin_list_orders(
+    skip: int = 0,
+    limit: int = 100,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_admin),
+):
+    """Admin only. Returns all orders across the platform."""
+    from app.models.order import Order
+    orders = db.query(Order).order_by(Order.created_at.desc()).offset(skip).limit(limit).all()
+    result = []
+    for o in orders:
+        result.append({
+            "id": o.id,
+            "reference": o.reference,
+            "customer_id": o.customer_id,
+            "status": o.status,
+            "total_cents": o.total_cents,
+            "total": round(o.total_cents / 100, 2),
+            "fulfillment_method": o.fulfillment_method,
+            "created_at": o.created_at.isoformat() if o.created_at else None,
+            "item_count": len(o.items) if o.items else 0,
+        })
+    return result
