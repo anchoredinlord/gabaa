@@ -282,6 +282,16 @@ export default function Navbar() {
                 )}
               </Link>
 
+              {/* Sign In button — mobile only, guests only */}
+              {!isLoggedIn && (
+                <Link to="/login"
+                  className="sm:hidden flex items-center gap-1.5 px-3 py-2 rounded-xl
+                             bg-primary-500 hover:bg-primary-600 text-white text-sm
+                             font-semibold transition-colors">
+                  Sign In
+                </Link>
+              )}
+
               {/* Account — desktop */}
               {isLoggedIn ? (
                 <div ref={accountRef} className="relative hidden sm:block">
