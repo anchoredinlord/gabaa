@@ -163,7 +163,7 @@ export default function App() {
           </div>
 
           {/* ── Simple copyright strip ── */}
-          <div className="border-t border-gray-700 bg-gray-900 py-5">
+          <div className="border-t border-gray-700 bg-black py-5">
             <div className="text-center text-xs text-gray-400 tracking-wide leading-relaxed">
               <p>© 2026 <span className="text-primary-400 font-semibold">Gabaa</span> — Ethiopian Online Marketplace.</p>
               <p>All rights reserved.</p>
