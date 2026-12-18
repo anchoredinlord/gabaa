@@ -1,13 +1,16 @@
-free shipping on orders over 500 ETB  ·  Shop local Ethiopian products# ዘንቢል Zenbil — Ethiopian Multi-Vendor Online Marketplace
+# Gabaa — Ethiopian Multi-Vendor Online Marketplace
 
+[![Live](https://img.shields.io/badge/Live-gabaa.vercel.app-brightgreen.svg)](https://gabaa.vercel.app)
+[![Next.js](https://img.shields.io/badge/Next.js-14-black.svg)](https://nextjs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-blue.svg)](https://typescriptlang.org)
 [![Python](https://img.shields.io/badge/Python-3.14-blue.svg)](https://python.org)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.159-green.svg)](https://fastapi.tiangolo.com)
-[![React](https://img.shields.io/badge/React-18-blue.svg)](https://react.dev)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-blue.svg)](https://postgresql.org)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.159-009688.svg)](https://fastapi.tiangolo.com)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-336791.svg)](https://postgresql.org)
 [![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E.svg)](https://supabase.com)
-[![Cloudinary](https://img.shields.io/badge/Cloudinary-Image_Storage-3448C5.svg)](https://cloudinary.com)
+[![Cloudinary](https://img.shields.io/badge/Cloudinary-Images-3448C5.svg)](https://cloudinary.com)
 [![Render](https://img.shields.io/badge/Render-Backend-46E3B7.svg)](https://render.com)
 [![Vercel](https://img.shields.io/badge/Vercel-Frontend-000000.svg)](https://gabaa.vercel.app)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-38BDF8.svg)](https://tailwindcss.com)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 A full-stack multi-vendor online marketplace where independent Ethiopian shops register, upload products, and receive orders from customers — all through one unified platform.
@@ -162,8 +165,8 @@ Zenbil gives these sellers a professional storefront with real order management,
 
 ```
 ┌─────────────────────────────────────────────────────┐
-│                    Browser (React)                   │
-│              Tailwind CSS + React Router             │
+│              Browser (Next.js 14)                    │
+│         App Router · TypeScript · Tailwind CSS       │
 └─────────────────────┬───────────────────────────────┘
                       │ HTTP/JSON (Axios)
                       │ Authorization: Bearer <JWT>
@@ -224,10 +227,11 @@ During checkout, product rows are locked with `SELECT FOR UPDATE` before stock i
 | Database | PostgreSQL 18 | Primary data store |
 | Auth | JWT (python-jose) | Authentication tokens |
 | Passwords | bcrypt | Secure password hashing |
-| Frontend | React 18 | UI |
+| Frontend | Next.js 14 (App Router) | UI + SSR |
+| Language | TypeScript 5 | Type-safe frontend |
 | Styling | Tailwind CSS 3 | Design system |
-| Build tool | Vite | Frontend bundler |
-| HTTP client | Axios | API calls from React |
+| HTTP client | Axios | API calls from Next.js |
+| Images | Next.js Image + Cloudinary | Optimized image delivery |
 | Testing | Pytest | Backend unit tests |
 
 ---
@@ -251,12 +255,27 @@ zenbil/
 │   ├── .env.example             # Environment variable template
 │   └── requirements.txt
 │
-├── frontend/
-│   └── src/
-│       ├── components/          # Reusable UI components
-│       ├── context/             # React Context (Auth, Cart)
-│       ├── pages/               # Page components
-│       └── utils/               # API client (api.js)
+├── gabaa-next/                  # ✅ Next.js 14 Frontend (live on gabaa.vercel.app)
+│   ├── src/
+│   │   ├── app/                 # App Router pages (17 routes)
+│   │   │   ├── page.tsx         # Homepage with hero carousel
+│   │   │   ├── products/        # Product listing + detail
+│   │   │   ├── shops/[slug]/    # Public shop pages
+│   │   │   ├── cart/            # Shopping cart
+│   │   │   ├── checkout/        # Order checkout
+│   │   │   ├── orders/          # Order history + tracking
+│   │   │   ├── seller/          # Seller dashboard + product management
+│   │   │   ├── admin/           # Admin dashboard
+│   │   │   └── layout.tsx       # Root layout (Navbar, Footer, Providers)
+│   │   ├── components/          # Navbar, Footer, ProductCard, ReviewSection
+│   │   ├── context/             # AuthContext, CartContext
+│   │   ├── types/               # TypeScript interfaces
+│   │   └── utils/api.ts         # Typed Axios API client
+│   ├── next.config.js           # API proxy + image domains
+│   ├── tailwind.config.ts       # Brand colors + design tokens
+│   └── package.json
+│
+├── frontend/                    # Legacy React/Vite app (kept for reference)
 │
 ├── .gitignore
 └── README.md
@@ -415,15 +434,15 @@ See `backend/.env.example`. Never commit `.env` to git.
 The production stack uses four free-tier services — no credit card required.
 
 ```
-Browser → Vercel (React) → Render (FastAPI) → Supabase (PostgreSQL)
+Browser → Vercel (Next.js) → Render (FastAPI) → Supabase (PostgreSQL)
                                     ↓
                               Cloudinary (Images)
 ```
 
 | Layer | Service | Free Tier | Notes |
 |---|---|---|---|
-| **Frontend** | Vercel | Free forever | Deploys from GitHub on every push |
-| **Backend** | Render | Free (sleeps after 15min) | Auto-deploys from GitHub |
+| **Frontend** | Vercel | Free forever | Next.js 14 App Router — auto-deploys from `gabaa-next/` on every push |
+| **Backend** | Render | Free (sleeps after 15min) | FastAPI — auto-deploys from GitHub |
 | **Database** | Supabase | 500MB forever | Hosted PostgreSQL 17 in EU West |
 | **Images** | Cloudinary | 25GB forever | CDN-served product photos and avatars |
 
