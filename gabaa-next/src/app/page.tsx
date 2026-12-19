@@ -1,19 +1,216 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { productsAPI, sellersAPI } from '@/utils/api'
 import { useAuth } from '@/context/AuthContext'
 import LoadingSpinner from '@/components/LoadingSpinner'
 import type { Category, ShopPreview } from '@/types'
 
+/* ── Category icons ───────────────────────────────────────────────────────── */
 const CAT_ICON: Record<number, string> = {
   1:'👗',2:'👟',3:'📱',4:'📚',5:'🏠',6:'💼',8:'💍',10:'⚽',11:'👔',12:'🍼',
 }
 const DEFAULT_ICON = '🛍️'
 
+/* ── Hero slides — full-screen background photos ─────────────────────────── */
+const SLIDES = [
+  {
+    photo: 'https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?w=1600&q=80',
+    accent: '#f03e33',
+    headline: ['Shop local', 'Ethiopian products'],
+    sub: 'Discover unique items from verified sellers across Ethiopia. From traditional clothing to electronics — all in one place.',
+    buttons: [
+      { label: 'Start Shopping',   href: '/products',         style: 'outline' },
+      { label: 'Create Account',   href: '/register',         style: 'solid'  },
+    ],
+  },
+  {
+    photo: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1600&q=80',
+    accent: '#16a34a',
+    headline: ['Traditional clothing', 'from artisans'],
+    sub: 'Find authentic Ethiopian habesha kemis, gabi, and handcrafted items directly from local artisans and boutiques.',
+    buttons: [
+      { label: 'Browse Clothing',  href: '/products?category_id=1', style: 'outline' },
+      { label: 'View All Shops',   href: '/products',               style: 'solid'   },
+    ],
+  },
+  {
+    photo: 'https://images.unsplash.com/photo-1534452203293-494d7ddbf7e0?w=1600&q=80',
+    accent: '#2563eb',
+    headline: ['Become a', 'Gabaa seller'],
+    sub: 'Register your shop for free and reach thousands of customers. Set up takes less than 5 minutes.',
+    buttons: [
+      { label: 'Open Your Shop',   href: '/seller/register',  style: 'outline' },
+      { label: 'How It Works',     href: '/how-it-works',     style: 'solid'   },
+    ],
+  },
+  {
+    photo: 'https://images.unsplash.com/photo-1492538368677-f6e0afe31dcc?w=1600&q=80',
+    accent: '#d97706',
+    headline: ['Electronics &', 'gadgets'],
+    sub: 'The latest phones, laptops, and accessories from verified electronics shops across Ethiopia.',
+    buttons: [
+      { label: 'Browse Electronics', href: '/products?category_id=3', style: 'outline' },
+      { label: 'Find Shops',         href: '/products',               style: 'solid'   },
+    ],
+  },
+]
+
+/* ── Stats bar ────────────────────────────────────────────────────────────── */
+const STATS = [
+  { value: '500+',   label: 'Products Listed'   },
+  { value: '50+',    label: 'Verified Shops'     },
+  { value: '1,000+', label: 'Happy Customers'    },
+  { value: '10+',    label: 'Product Categories' },
+  { value: 'Free',   label: 'To Register'        },
+]
+
+/* ══════════════════════════════════════════════════════════════════════════
+   HERO CAROUSEL
+══════════════════════════════════════════════════════════════════════════ */
+function HeroCarousel() {
+  const [idx, setIdx]       = useState(0)
+  const [prev, setPrev]     = useState<number | null>(null)
+  const [fading, setFading] = useState(false)
+  const [paused, setPaused] = useState(false)
+
+  const goTo = useCallback((next: number) => {
+    if (next === idx) return
+    setPrev(idx)
+    setFading(true)
+    setIdx(next)
+    setTimeout(() => { setPrev(null); setFading(false) }, 800)
+  }, [idx])
+
+  useEffect(() => {
+    if (paused) return
+    const t = setInterval(() => goTo((idx + 1) % SLIDES.length), 5000)
+    return () => clearInterval(t)
+  }, [idx, paused, goTo])
+
+  const slide = SLIDES[idx]
+
+  return (
+    <div className="relative w-full overflow-hidden" style={{ height: 'min(90vh, 680px)' }}>
+
+      {/* ── Background photos ── */}
+      {SLIDES.map((s, i) => (
+        <div
+          key={i}
+          className="absolute inset-0 transition-opacity duration-1000 ease-in-out"
+          style={{ opacity: i === idx ? 1 : 0, zIndex: i === idx ? 1 : 0 }}
+        >
+          {/* Photo */}
+          <img
+            src={s.photo}
+            alt=""
+            className="w-full h-full object-cover object-center"
+            loading={i === 0 ? 'eager' : 'lazy'}
+          />
+          {/* Dark gradient overlay so text is always readable */}
+          <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-black/10" />
+        </div>
+      ))}
+
+      {/* ── Text content ── */}
+      <div className="absolute inset-0 z-10 flex flex-col justify-center px-6 sm:px-12 lg:px-20 max-w-7xl mx-auto w-full">
+        <div
+          key={idx}
+          className="animate-fadeIn"
+          style={{ animation: 'fadeUp 0.7s ease forwards' }}
+        >
+          {/* Headline */}
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-tight mb-4 drop-shadow-lg">
+            <span style={{ color: slide.accent }}>{slide.headline[0]}</span>
+            <br />
+            <span className="text-white">{slide.headline[1]}</span>
+          </h1>
+
+          {/* Sub-text */}
+          <p className="text-white/85 text-base sm:text-lg max-w-xl mb-8 leading-relaxed drop-shadow">
+            {slide.sub}
+          </p>
+
+          {/* CTA buttons */}
+          <div className="flex flex-wrap gap-3">
+            {slide.buttons.map(btn => (
+              <Link
+                key={btn.label}
+                href={btn.href}
+                className={`px-6 py-2.5 rounded-full font-semibold text-sm transition-all duration-200 border-2
+                  ${btn.style === 'outline'
+                    ? 'border-white text-white hover:bg-white hover:text-gray-900'
+                    : 'text-white hover:opacity-90 border-transparent'
+                  }`}
+                style={btn.style === 'solid' ? { backgroundColor: slide.accent, borderColor: slide.accent } : {}}
+              >
+                {btn.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* ── Stats bar (Fayda-style) ── */}
+      <div className="absolute bottom-0 left-0 right-0 z-10">
+        <div className="bg-black/50 backdrop-blur-sm border-t border-white/10">
+          <div className="max-w-7xl mx-auto px-4 grid grid-cols-5 divide-x divide-white/20">
+            {STATS.map(stat => (
+              <div key={stat.label} className="py-4 px-3 text-center">
+                <p className="text-xl sm:text-2xl font-extrabold text-white">{stat.value}</p>
+                <p className="text-xs text-white/60 mt-0.5 leading-tight">{stat.label}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* ── Slide dots ── */}
+      <div className="absolute bottom-20 left-1/2 -translate-x-1/2 z-20 flex gap-2">
+        {SLIDES.map((_, i) => (
+          <button
+            key={i}
+            onClick={() => goTo(i)}
+            className={`rounded-full transition-all duration-300 ${
+              i === idx
+                ? 'w-6 h-2.5 bg-white'
+                : 'w-2.5 h-2.5 bg-white/40 hover:bg-white/70'
+            }`}
+          />
+        ))}
+      </div>
+
+      {/* ── Prev / Next / Pause controls ── */}
+      <div className="absolute bottom-16 right-6 z-20 flex gap-2">
+        <button
+          onClick={() => goTo((idx - 1 + SLIDES.length) % SLIDES.length)}
+          className="w-9 h-9 rounded-full bg-white/20 hover:bg-white/35 flex items-center justify-center text-white transition-colors backdrop-blur-sm"
+          aria-label="Previous slide"
+        >
+          ‹
+        </button>
+        <button
+          onClick={() => goTo((idx + 1) % SLIDES.length)}
+          className="w-9 h-9 rounded-full bg-white/20 hover:bg-white/35 flex items-center justify-center text-white transition-colors backdrop-blur-sm"
+          aria-label="Next slide"
+        >
+          ›
+        </button>
+        <button
+          onClick={() => setPaused(p => !p)}
+          className="w-9 h-9 rounded-full bg-white/20 hover:bg-white/35 flex items-center justify-center text-white text-xs transition-colors backdrop-blur-sm"
+          aria-label={paused ? 'Play' : 'Pause'}
+        >
+          {paused ? '▶' : '⏸'}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/* ── Stars ──────────────────────────────────────────────────────────────── */
 function Stars({ rating, count }: { rating: number; count: number }) {
   const filled = Math.round(rating)
   return (
@@ -32,6 +229,7 @@ function Stars({ rating, count }: { rating: number; count: number }) {
   )
 }
 
+/* ── Shop card ───────────────────────────────────────────────────────────── */
 function ShopCard({ shop }: { shop: ShopPreview }) {
   const placeholders = ['📦', '🛍️', '🏪', '📸']
   return (
@@ -58,18 +256,18 @@ function ShopCard({ shop }: { shop: ShopPreview }) {
         <div className="grid grid-cols-4 gap-1 rounded-xl overflow-hidden h-20">
           {[0,1,2,3].map(i => (
             <div key={i} className="bg-gray-50 flex items-center justify-center overflow-hidden">
-              {shop.preview_images[i] ? (
-                <img src={shop.preview_images[i]} alt="" className="w-full h-full object-cover" />
-              ) : (
-                <span className="text-lg">{placeholders[i]}</span>
-              )}
+              {shop.preview_images[i]
+                ? <img src={shop.preview_images[i]} alt="" className="w-full h-full object-cover" />
+                : <span className="text-lg">{placeholders[i]}</span>}
             </div>
           ))}
         </div>
       </div>
 
       <div className="px-4 pb-4 flex items-center justify-between">
-        <span className="text-xs text-gray-500 font-medium">{shop.total_products} item{shop.total_products !== 1 ? 's' : ''}</span>
+        <span className="text-xs text-gray-500 font-medium">
+          {shop.total_products} item{shop.total_products !== 1 ? 's' : ''}
+        </span>
         <Link href={`/shops/${shop.slug}`}
           className="bg-primary-500 hover:bg-primary-600 text-white text-xs font-semibold px-4 py-1.5 rounded-lg transition-colors">
           Visit Store
@@ -79,82 +277,15 @@ function ShopCard({ shop }: { shop: ShopPreview }) {
   )
 }
 
-/* ── Hero carousel ───────────────────────────────────────────────────────── */
-const SLIDES = [
-  {
-    headline: 'Shop local Ethiopian products',
-    sub: 'Discover unique items from verified sellers across Ethiopia',
-    cta: 'Start Shopping',
-    href: '/products',
-    bg: 'from-primary-700 to-primary-500',
-  },
-  {
-    headline: 'Find authentic traditional clothing',
-    sub: 'Directly from artisans and boutiques in your region',
-    cta: 'Browse Clothing',
-    href: '/products?category_id=1',
-    bg: 'from-indigo-700 to-indigo-500',
-  },
-  {
-    headline: 'Become a Gabaa seller',
-    sub: 'Register your shop and reach thousands of customers',
-    cta: 'Open Your Shop',
-    href: '/seller/register',
-    bg: 'from-gray-800 to-gray-600',
-  },
-]
-
-function HeroCarousel() {
-  const [idx, setIdx] = useState(0)
-  const [paused, setPaused] = useState(false)
-
-  useEffect(() => {
-    if (paused) return
-    const t = setInterval(() => setIdx(i => (i + 1) % SLIDES.length), 4500)
-    return () => clearInterval(t)
-  }, [paused])
-
-  const slide = SLIDES[idx]
-
-  return (
-    <div className={`relative bg-gradient-to-r ${slide.bg} text-white rounded-2xl overflow-hidden transition-all duration-500 mb-8`}>
-      <div className="px-8 py-12 max-w-xl">
-        <h2 className="text-2xl sm:text-3xl font-bold mb-3 leading-tight">{slide.headline}</h2>
-        <p className="text-white/80 mb-6 text-sm sm:text-base">{slide.sub}</p>
-        <Link href={slide.href}
-          className="inline-block bg-white text-gray-900 font-bold px-6 py-2.5 rounded-full text-sm hover:bg-gray-100 transition-colors">
-          {slide.cta}
-        </Link>
-      </div>
-
-      {/* Dots + controls */}
-      <div className="absolute bottom-4 left-8 flex items-center gap-3">
-        <div className="flex gap-1.5">
-          {SLIDES.map((_, i) => (
-            <button key={i} onClick={() => setIdx(i)}
-              className={`w-2 h-2 rounded-full transition-all ${i === idx ? 'bg-white w-4' : 'bg-white/40'}`} />
-          ))}
-        </div>
-      </div>
-      <div className="absolute bottom-4 right-4 flex gap-2">
-        <button onClick={() => setIdx(i => (i - 1 + SLIDES.length) % SLIDES.length)}
-          className="w-8 h-8 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center transition-colors text-white text-sm">‹</button>
-        <button onClick={() => setIdx(i => (i + 1) % SLIDES.length)}
-          className="w-8 h-8 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center transition-colors text-white text-sm">›</button>
-        <button onClick={() => setPaused(p => !p)}
-          className="w-8 h-8 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center transition-colors text-white text-xs">
-          {paused ? '▶' : '⏸'}
-        </button>
-      </div>
-    </div>
-  )
-}
-
+/* ── Category mapping for shop filter ───────────────────────────────────── */
 const CAT_TO_SHOPTYPE: Record<number, string | null> = {
-  1:'clothing_fashion',2:'shoes_footwear',3:'electronics',4:'books_education',
-  5:'home_living',6:null,8:'jewelry_accessories',10:'sports_fitness',
+  1:'clothing_fashion', 2:'shoes_footwear', 3:'electronics', 4:'books_education',
+  5:'home_living', 6:null, 8:'jewelry_accessories', 10:'sports_fitness',
 }
 
+/* ══════════════════════════════════════════════════════════════════════════
+   MAIN PAGE
+══════════════════════════════════════════════════════════════════════════ */
 export default function HomePage() {
   const [shops, setShops]           = useState<ShopPreview[]>([])
   const [categories, setCategories] = useState<Category[]>([])
@@ -214,7 +345,7 @@ export default function HomePage() {
         <div className="mt-4 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl p-4 text-white">
           <p className="text-xl mb-1">🛍️</p>
           <p className="font-bold text-sm">Start Shopping</p>
-          <p className="text-xs text-blue-100 mt-1 leading-snug">Herrega bilisaa uumi, dukkaana naannoo irraa bitadhu</p>
+          <p className="text-xs text-blue-100 mt-1 leading-snug">Herrega bilisaa uumi</p>
           <Link href="/register"
             className="mt-3 block text-center bg-white text-blue-600 font-semibold text-xs py-2 rounded-lg hover:bg-blue-50 transition-colors">
             Create Account
@@ -223,7 +354,7 @@ export default function HomePage() {
         <div className="mt-3 bg-gradient-to-br from-primary-500 to-primary-700 rounded-2xl p-4 text-white">
           <p className="text-xl mb-1">🏪</p>
           <p className="font-bold text-sm">Become a Seller</p>
-          <p className="text-xs text-primary-100 mt-1 leading-snug">Dukkaana kee galmeessi, maamiltoota hedduutti gurguri</p>
+          <p className="text-xs text-primary-100 mt-1 leading-snug">Dukkaana kee galmeessi</p>
           <Link href="/seller/register"
             className="mt-3 block text-center bg-white text-primary-600 font-semibold text-xs py-2 rounded-lg hover:bg-primary-50 transition-colors">
             Get Started
@@ -244,7 +375,11 @@ export default function HomePage() {
 
   return (
     <div className="bg-gray-50 min-h-screen">
-      {/* Mobile category pills */}
+
+      {/* ══ FULL-SCREEN HERO CAROUSEL ══ */}
+      <HeroCarousel />
+
+      {/* ══ MOBILE CATEGORY PILLS ══ */}
       {categories.length > 0 && (
         <div className="lg:hidden bg-white border-b border-gray-100 shadow-sm">
           <div className="max-w-7xl mx-auto px-4 py-2.5 flex gap-2 overflow-x-auto scrollbar-hide">
@@ -264,15 +399,9 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* Top brand bar */}
-      <div className="bg-gradient-to-r from-primary-600 to-primary-500 text-white">
-        <div className="max-w-7xl mx-auto px-4 py-5">
-          <h1 className="text-lg sm:text-xl font-bold">Gabaa — Gedo Online Marketplace</h1>
-          <p className="text-primary-100 text-sm mt-0.5">Kuusaa gabaa keessaa bitadhu · Shop from local Ethiopian sellers</p>
-        </div>
-      </div>
+      {/* ══ BODY: sidebar + shops ══ */}
+      <div className="max-w-7xl mx-auto px-4 py-8 flex gap-6">
 
-      <div className="max-w-7xl mx-auto px-4 py-6 flex gap-6">
         {/* Sidebar */}
         <aside className="hidden lg:flex flex-col w-52 flex-shrink-0">
           <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
@@ -298,9 +427,8 @@ export default function HomePage() {
           {renderSidebarCTA()}
         </aside>
 
-        {/* Main */}
+        {/* Main content */}
         <main className="flex-1 min-w-0">
-          <HeroCarousel />
 
           {loading ? <LoadingSpinner /> : filteredShops.length === 0 ? (
             <div className="text-center py-24">
@@ -317,6 +445,7 @@ export default function HomePage() {
             </div>
           ) : (
             <>
+              {/* Featured shops */}
               {featuredShops.length > 0 && (
                 <section className="mb-8">
                   <div className="flex items-center justify-between mb-3">
@@ -332,18 +461,26 @@ export default function HomePage() {
                 </section>
               )}
 
-              {/* Today's Deals banner */}
-              <div className="bg-gradient-to-r from-orange-500 to-red-500 rounded-2xl p-6 mb-8 flex items-center justify-between">
-                <div>
-                  <h3 className="text-white font-bold text-lg">There's a deal for you, too</h3>
-                  <p className="text-orange-100 text-sm mt-1">Don't miss a chance to save on items you've been looking for.</p>
+              {/* Deal banner */}
+              <div className="relative overflow-hidden rounded-2xl mb-8">
+                <img
+                  src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1200&q=80"
+                  alt="Deals"
+                  className="w-full h-40 object-cover object-center"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-orange-600/80 to-red-600/60 flex items-center justify-between px-8">
+                  <div>
+                    <h3 className="text-white font-bold text-xl mb-1">There&apos;s a deal for you, too</h3>
+                    <p className="text-orange-100 text-sm">Don&apos;t miss a chance to save on items you&apos;ve been looking for.</p>
+                  </div>
+                  <Link href="/products"
+                    className="bg-white text-gray-900 font-bold px-6 py-2.5 rounded-full text-sm hover:bg-gray-100 transition-colors flex-shrink-0">
+                    Explore now
+                  </Link>
                 </div>
-                <Link href="/products"
-                  className="bg-white text-gray-900 font-bold px-5 py-2.5 rounded-full text-sm hover:bg-gray-100 transition-colors flex-shrink-0">
-                  Explore now
-                </Link>
               </div>
 
+              {/* All shops */}
               <section>
                 <div className="flex items-center justify-between mb-3">
                   <h2 className="text-lg font-bold text-gray-800">
@@ -360,17 +497,25 @@ export default function HomePage() {
               </section>
 
               {/* Shopping made easy banner */}
-              <div className="mt-8 bg-gray-100 rounded-2xl p-6 flex items-center justify-between">
-                <div>
-                  <h3 className="font-bold text-gray-800 text-base">Shopping made easy</h3>
-                  <p className="text-gray-500 text-sm mt-1">Enjoy reliability, secure deliveries and hassle-free returns.</p>
+              <div className="relative overflow-hidden rounded-2xl mt-8">
+                <img
+                  src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1200&q=80"
+                  alt="Shopping"
+                  className="w-full h-36 object-cover object-top"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-black/60 to-black/20 flex items-center justify-between px-8">
+                  <div>
+                    <h3 className="text-white font-bold text-lg">Shopping made easy</h3>
+                    <p className="text-white/70 text-sm mt-1">Reliability, secure deliveries and hassle-free returns.</p>
+                  </div>
+                  <Link href="/register"
+                    className="bg-white text-gray-900 font-bold px-5 py-2.5 rounded-full text-sm hover:bg-gray-100 transition-colors flex-shrink-0">
+                    Start now
+                  </Link>
                 </div>
-                <Link href="/register"
-                  className="bg-gray-900 text-white font-bold px-5 py-2.5 rounded-full text-sm hover:bg-gray-800 transition-colors flex-shrink-0">
-                  Start now
-                </Link>
               </div>
 
+              {/* Mobile CTAs */}
               {!isSeller && !isAdmin && (
                 <div className="lg:hidden mt-8 grid grid-cols-2 gap-3">
                   <div className="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl p-4 text-white">
