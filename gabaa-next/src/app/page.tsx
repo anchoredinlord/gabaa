@@ -8,128 +8,146 @@ import { useAuth } from '@/context/AuthContext'
 import LoadingSpinner from '@/components/LoadingSpinner'
 import type { Category, ShopPreview } from '@/types'
 
-/* ── Category icons ───────────────────────────────────────────────────────── */
+/* ── Category icons & colors ─────────────────────────────────────────────── */
 const CAT_ICON: Record<number, string> = {
-  1:'👗',2:'👟',3:'📱',4:'📚',5:'🏠',6:'💼',8:'💍',10:'⚽',11:'👔',12:'🍼',
+  1:'👗', 2:'👟', 3:'📱', 4:'📚', 5:'🏠', 6:'💼', 8:'💍', 10:'⚽', 11:'👔', 12:'🍼',
 }
-const DEFAULT_ICON = '🛍️'
+const CAT_COLOR: Record<number, string> = {
+  1:'#f03e33', 2:'#2563eb', 3:'#7c3aed', 4:'#d97706',
+  5:'#16a34a', 6:'#b45309', 8:'#db2777', 10:'#0891b2', 11:'#4f46e5', 12:'#ec4899',
+}
+const DEFAULT_ICON  = '🛍️'
+const DEFAULT_COLOR = '#f03e33'
 
-/* ── Hero slides — full-screen background photos ─────────────────────────── */
+/* ── Hero slides ─────────────────────────────────────────────────────────── */
 const SLIDES = [
   {
-    photo: 'https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?w=1600&q=80',
+    // Combined "Start Shopping + Sell on Gabaa" split slide
+    photo: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1600&q=80',
     accent: '#f03e33',
-    headline: ['Shop local', 'Ethiopian products'],
-    sub: 'Discover unique items from verified sellers across Ethiopia. From traditional clothing to electronics — all in one place.',
+    badge: 'Gabaa Marketplace',
+    headline: ['Start Shopping &', 'Sell on Gabaa'],
+    sub: 'Discover unique Ethiopian products from local sellers — or open your own shop and reach thousands of customers today.',
     buttons: [
-      { label: 'Start Shopping',   href: '/products',         style: 'outline' },
-      { label: 'Create Account',   href: '/register',         style: 'solid'  },
+      { label: '🛍️ Start Shopping', href: '/products',         style: 'solid'   },
+      { label: '🏪 Sell on Gabaa',  href: '/seller/register',  style: 'outline' },
+    ],
+  },
+  {
+    photo: 'https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?w=1600&q=80',
+    accent: '#16a34a',
+    badge: 'Shop Local',
+    headline: ['Ethiopian products', 'at your fingertips'],
+    sub: 'From traditional clothing to electronics — buy directly from verified local sellers across Ethiopia.',
+    buttons: [
+      { label: 'Browse All Products', href: '/products',        style: 'outline' },
+      { label: 'Create Account',      href: '/register',        style: 'solid'   },
     ],
   },
   {
     photo: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1600&q=80',
-    accent: '#16a34a',
-    headline: ['Traditional clothing', 'from artisans'],
-    sub: 'Find authentic Ethiopian habesha kemis, gabi, and handcrafted items directly from local artisans and boutiques.',
+    accent: '#d97706',
+    badge: 'Traditional & Handcrafted',
+    headline: ['Authentic clothing', 'from artisans'],
+    sub: 'Find habesha kemis, gabi, and handcrafted items directly from local artisans and boutiques in your region.',
     buttons: [
-      { label: 'Browse Clothing',  href: '/products?category_id=1', style: 'outline' },
-      { label: 'View All Shops',   href: '/products',               style: 'solid'   },
+      { label: 'Browse Clothing', href: '/products?category_id=1', style: 'outline' },
+      { label: 'View Shops',      href: '/products',               style: 'solid'   },
+    ],
+  },
+  {
+    photo: 'https://images.unsplash.com/photo-1492538368677-f6e0afe31dcc?w=1600&q=80',
+    accent: '#7c3aed',
+    badge: 'Electronics & Gadgets',
+    headline: ['Latest phones,', 'laptops & accessories'],
+    sub: 'The best electronics from verified shops across Ethiopia. Free to browse, easy to order.',
+    buttons: [
+      { label: 'Browse Electronics', href: '/products?category_id=3', style: 'outline' },
+      { label: 'Find a Shop',        href: '/products',               style: 'solid'   },
     ],
   },
   {
     photo: 'https://images.unsplash.com/photo-1534452203293-494d7ddbf7e0?w=1600&q=80',
     accent: '#2563eb',
+    badge: 'Open Your Shop',
     headline: ['Become a', 'Gabaa seller'],
-    sub: 'Register your shop for free and reach thousands of customers. Set up takes less than 5 minutes.',
+    sub: 'Register your shop for free and reach thousands of customers. Approval takes less than 48 hours.',
     buttons: [
-      { label: 'Open Your Shop',   href: '/seller/register',  style: 'outline' },
-      { label: 'How It Works',     href: '/how-it-works',     style: 'solid'   },
+      { label: 'Register Your Shop', href: '/seller/register', style: 'solid'   },
+      { label: 'How It Works',       href: '/how-it-works',    style: 'outline' },
     ],
   },
-  {
-    photo: 'https://images.unsplash.com/photo-1492538368677-f6e0afe31dcc?w=1600&q=80',
-    accent: '#d97706',
-    headline: ['Electronics &', 'gadgets'],
-    sub: 'The latest phones, laptops, and accessories from verified electronics shops across Ethiopia.',
-    buttons: [
-      { label: 'Browse Electronics', href: '/products?category_id=3', style: 'outline' },
-      { label: 'Find Shops',         href: '/products',               style: 'solid'   },
-    ],
-  },
-]
-
-/* ── Stats bar ────────────────────────────────────────────────────────────── */
-const STATS = [
-  { value: '500+',   label: 'Products Listed'   },
-  { value: '50+',    label: 'Verified Shops'     },
-  { value: '1,000+', label: 'Happy Customers'    },
-  { value: '10+',    label: 'Product Categories' },
-  { value: 'Free',   label: 'To Register'        },
 ]
 
 /* ══════════════════════════════════════════════════════════════════════════
    HERO CAROUSEL
+   - Full-screen background photo
+   - Text + buttons overlay
+   - Category bar at the bottom (replaces stats)
 ══════════════════════════════════════════════════════════════════════════ */
-function HeroCarousel() {
+function HeroCarousel({ categories }: { categories: Category[] }) {
   const [idx, setIdx]       = useState(0)
-  const [prev, setPrev]     = useState<number | null>(null)
-  const [fading, setFading] = useState(false)
   const [paused, setPaused] = useState(false)
 
   const goTo = useCallback((next: number) => {
-    if (next === idx) return
-    setPrev(idx)
-    setFading(true)
     setIdx(next)
-    setTimeout(() => { setPrev(null); setFading(false) }, 800)
-  }, [idx])
+  }, [])
 
   useEffect(() => {
     if (paused) return
-    const t = setInterval(() => goTo((idx + 1) % SLIDES.length), 5000)
+    const t = setInterval(() => setIdx(i => (i + 1) % SLIDES.length), 5500)
     return () => clearInterval(t)
-  }, [idx, paused, goTo])
+  }, [paused])
 
   const slide = SLIDES[idx]
 
   return (
-    <div className="relative w-full overflow-hidden" style={{ height: 'min(90vh, 680px)' }}>
+    <div className="relative w-full overflow-hidden" style={{ minHeight: 'min(88vh, 660px)' }}>
 
-      {/* ── Background photos ── */}
+      {/* ── Background photos (crossfade) ── */}
       {SLIDES.map((s, i) => (
         <div
           key={i}
           className="absolute inset-0 transition-opacity duration-1000 ease-in-out"
           style={{ opacity: i === idx ? 1 : 0, zIndex: i === idx ? 1 : 0 }}
         >
-          {/* Photo */}
           <img
             src={s.photo}
             alt=""
             className="w-full h-full object-cover object-center"
             loading={i === 0 ? 'eager' : 'lazy'}
           />
-          {/* Dark gradient overlay so text is always readable */}
-          <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-black/10" />
+          {/* gradient: dark left → transparent right */}
+          <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-transparent" />
+          {/* extra bottom fade so category bar text is readable */}
+          <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/60 to-transparent" />
         </div>
       ))}
 
-      {/* ── Text content ── */}
-      <div className="absolute inset-0 z-10 flex flex-col justify-center px-6 sm:px-12 lg:px-20 max-w-7xl mx-auto w-full">
-        <div
-          key={idx}
-          className="animate-fadeIn"
-          style={{ animation: 'fadeUp 0.7s ease forwards' }}
-        >
+      {/* ── Slide text content ── */}
+      <div
+        className="absolute z-10 flex flex-col justify-center px-6 sm:px-12 lg:px-20"
+        style={{ top: 0, bottom: '88px', left: 0, right: 0 }}
+      >
+        <div key={idx} style={{ animation: 'fadeUp 0.65s ease forwards' }}>
+
+          {/* Badge pill */}
+          <span
+            className="inline-block text-white text-xs font-bold px-3 py-1 rounded-full mb-4 uppercase tracking-widest"
+            style={{ backgroundColor: slide.accent + 'cc' }}
+          >
+            {slide.badge}
+          </span>
+
           {/* Headline */}
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-tight mb-4 drop-shadow-lg">
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight mb-4 drop-shadow-lg">
             <span style={{ color: slide.accent }}>{slide.headline[0]}</span>
             <br />
             <span className="text-white">{slide.headline[1]}</span>
           </h1>
 
           {/* Sub-text */}
-          <p className="text-white/85 text-base sm:text-lg max-w-xl mb-8 leading-relaxed drop-shadow">
+          <p className="text-white/80 text-sm sm:text-base max-w-lg mb-8 leading-relaxed">
             {slide.sub}
           </p>
 
@@ -142,7 +160,7 @@ function HeroCarousel() {
                 className={`px-6 py-2.5 rounded-full font-semibold text-sm transition-all duration-200 border-2
                   ${btn.style === 'outline'
                     ? 'border-white text-white hover:bg-white hover:text-gray-900'
-                    : 'text-white hover:opacity-90 border-transparent'
+                    : 'text-white hover:brightness-110 border-transparent shadow-lg'
                   }`}
                 style={btn.style === 'solid' ? { backgroundColor: slide.accent, borderColor: slide.accent } : {}}
               >
@@ -153,64 +171,66 @@ function HeroCarousel() {
         </div>
       </div>
 
-      {/* ── Stats bar (Fayda-style) ── */}
-      <div className="absolute bottom-0 left-0 right-0 z-10">
-        <div className="bg-black/50 backdrop-blur-sm border-t border-white/10">
-          <div className="max-w-7xl mx-auto px-4 grid grid-cols-5 divide-x divide-white/20">
-            {STATS.map(stat => (
-              <div key={stat.label} className="py-4 px-3 text-center">
-                <p className="text-xl sm:text-2xl font-extrabold text-white">{stat.value}</p>
-                <p className="text-xs text-white/60 mt-0.5 leading-tight">{stat.label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* ── Slide dots ── */}
-      <div className="absolute bottom-20 left-1/2 -translate-x-1/2 z-20 flex gap-2">
+      {/* ── Dot indicators ── */}
+      <div className="absolute z-20 flex gap-2" style={{ bottom: '96px', left: '50%', transform: 'translateX(-50%)' }}>
         {SLIDES.map((_, i) => (
           <button
             key={i}
             onClick={() => goTo(i)}
             className={`rounded-full transition-all duration-300 ${
-              i === idx
-                ? 'w-6 h-2.5 bg-white'
-                : 'w-2.5 h-2.5 bg-white/40 hover:bg-white/70'
+              i === idx ? 'w-6 h-2.5 bg-white' : 'w-2.5 h-2.5 bg-white/40 hover:bg-white/70'
             }`}
+            aria-label={`Slide ${i + 1}`}
           />
         ))}
       </div>
 
-      {/* ── Prev / Next / Pause controls ── */}
-      <div className="absolute bottom-16 right-6 z-20 flex gap-2">
-        <button
-          onClick={() => goTo((idx - 1 + SLIDES.length) % SLIDES.length)}
-          className="w-9 h-9 rounded-full bg-white/20 hover:bg-white/35 flex items-center justify-center text-white transition-colors backdrop-blur-sm"
-          aria-label="Previous slide"
-        >
-          ‹
-        </button>
-        <button
-          onClick={() => goTo((idx + 1) % SLIDES.length)}
-          className="w-9 h-9 rounded-full bg-white/20 hover:bg-white/35 flex items-center justify-center text-white transition-colors backdrop-blur-sm"
-          aria-label="Next slide"
-        >
-          ›
-        </button>
-        <button
-          onClick={() => setPaused(p => !p)}
-          className="w-9 h-9 rounded-full bg-white/20 hover:bg-white/35 flex items-center justify-center text-white text-xs transition-colors backdrop-blur-sm"
-          aria-label={paused ? 'Play' : 'Pause'}
-        >
+      {/* ── Prev / Next / Pause ── */}
+      <div className="absolute z-20 flex gap-2" style={{ bottom: '90px', right: '1.5rem' }}>
+        <button onClick={() => goTo((idx - 1 + SLIDES.length) % SLIDES.length)}
+          className="w-9 h-9 rounded-full bg-white/20 hover:bg-white/35 backdrop-blur-sm flex items-center justify-center text-white transition-colors text-lg">‹</button>
+        <button onClick={() => goTo((idx + 1) % SLIDES.length)}
+          className="w-9 h-9 rounded-full bg-white/20 hover:bg-white/35 backdrop-blur-sm flex items-center justify-center text-white transition-colors text-lg">›</button>
+        <button onClick={() => setPaused(p => !p)}
+          className="w-9 h-9 rounded-full bg-white/20 hover:bg-white/35 backdrop-blur-sm flex items-center justify-center text-white transition-colors text-xs">
           {paused ? '▶' : '⏸'}
         </button>
+      </div>
+
+      {/* ══ CATEGORY BAR — replaces stats bar, sits at bottom of hero ══ */}
+      <div className="absolute bottom-0 left-0 right-0 z-10">
+        <div className="bg-black/55 backdrop-blur-sm border-t border-white/10 overflow-x-auto scrollbar-hide">
+          <div className="flex px-4 py-0 min-w-max mx-auto justify-center">
+            {/* "All" pill */}
+            <Link
+              href="/products"
+              className="flex flex-col items-center gap-1 px-4 py-3 text-white hover:bg-white/10 transition-colors flex-shrink-0 group"
+            >
+              <span className="text-2xl group-hover:scale-110 transition-transform">🛍️</span>
+              <span className="text-xs font-medium text-white/80 whitespace-nowrap">All</span>
+            </Link>
+
+            {/* Dynamic categories from API */}
+            {categories.map(cat => (
+              <Link
+                key={cat.id}
+                href={`/products?category_id=${cat.id}`}
+                className="flex flex-col items-center gap-1 px-4 py-3 hover:bg-white/10 transition-colors flex-shrink-0 group"
+              >
+                <span className="text-2xl group-hover:scale-110 transition-transform">
+                  {CAT_ICON[cat.id] || DEFAULT_ICON}
+                </span>
+                <span className="text-xs font-medium text-white/80 whitespace-nowrap">{cat.name}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   )
 }
 
-/* ── Stars ──────────────────────────────────────────────────────────────── */
+/* ── Stars ───────────────────────────────────────────────────────────────── */
 function Stars({ rating, count }: { rating: number; count: number }) {
   const filled = Math.round(rating)
   return (
@@ -292,7 +312,6 @@ export default function HomePage() {
   const [loading, setLoading]       = useState(true)
   const [activeCat, setActiveCat]   = useState<number | null>(null)
   const { isLoggedIn, isSeller, isAdmin } = useAuth()
-  const router = useRouter()
 
   useEffect(() => {
     const load = async () => {
@@ -345,7 +364,7 @@ export default function HomePage() {
         <div className="mt-4 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl p-4 text-white">
           <p className="text-xl mb-1">🛍️</p>
           <p className="font-bold text-sm">Start Shopping</p>
-          <p className="text-xs text-blue-100 mt-1 leading-snug">Herrega bilisaa uumi</p>
+          <p className="text-xs text-blue-100 mt-1 leading-snug">Herrega bilisaa uumi, dukkaana naannoo irraa bitadhu</p>
           <Link href="/register"
             className="mt-3 block text-center bg-white text-blue-600 font-semibold text-xs py-2 rounded-lg hover:bg-blue-50 transition-colors">
             Create Account
@@ -354,7 +373,7 @@ export default function HomePage() {
         <div className="mt-3 bg-gradient-to-br from-primary-500 to-primary-700 rounded-2xl p-4 text-white">
           <p className="text-xl mb-1">🏪</p>
           <p className="font-bold text-sm">Become a Seller</p>
-          <p className="text-xs text-primary-100 mt-1 leading-snug">Dukkaana kee galmeessi</p>
+          <p className="text-xs text-primary-100 mt-1 leading-snug">Dukkaana kee galmeessi, maamiltoota hedduutti gurguri</p>
           <Link href="/seller/register"
             className="mt-3 block text-center bg-white text-primary-600 font-semibold text-xs py-2 rounded-lg hover:bg-primary-50 transition-colors">
             Get Started
@@ -376,22 +395,35 @@ export default function HomePage() {
   return (
     <div className="bg-gray-50 min-h-screen">
 
-      {/* ══ FULL-SCREEN HERO CAROUSEL ══ */}
-      <HeroCarousel />
+      {/* ══ FULL-SCREEN HERO CAROUSEL with category bar at bottom ══ */}
+      <HeroCarousel categories={categories} />
 
-      {/* ══ MOBILE CATEGORY PILLS ══ */}
+      {/* ══ MOBILE CATEGORY PILLS — below hero/search, above shop grid ══
+           Visible only on mobile (lg:hidden). On desktop the sidebar handles this. */}
       {categories.length > 0 && (
-        <div className="lg:hidden bg-white border-b border-gray-100 shadow-sm">
-          <div className="max-w-7xl mx-auto px-4 py-2.5 flex gap-2 overflow-x-auto scrollbar-hide">
-            <button onClick={() => setActiveCat(null)}
-              className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors border
-                ${activeCat === null ? 'bg-primary-500 text-white border-primary-500' : 'bg-gray-50 text-gray-600 border-gray-200'}`}>
+        <div className="lg:hidden bg-white border-b border-gray-100 shadow-sm sticky top-[57px] z-20">
+          <div className="max-w-7xl mx-auto px-3 py-2 flex gap-2 overflow-x-auto scrollbar-hide">
+            <button
+              onClick={() => setActiveCat(null)}
+              className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all border
+                ${activeCat === null
+                  ? 'bg-primary-500 text-white border-primary-500 shadow-sm'
+                  : 'bg-white text-gray-600 border-gray-200 hover:border-primary-300'}`}
+            >
               🛍️ All
             </button>
             {categories.map(cat => (
-              <button key={cat.id} onClick={() => setActiveCat(activeCat === cat.id ? null : cat.id)}
-                className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors border
-                  ${activeCat === cat.id ? 'bg-primary-500 text-white border-primary-500' : 'bg-gray-50 text-gray-600 border-gray-200'}`}>
+              <button
+                key={cat.id}
+                onClick={() => setActiveCat(activeCat === cat.id ? null : cat.id)}
+                className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all border
+                  ${activeCat === cat.id
+                    ? 'text-white border-transparent shadow-sm'
+                    : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'}`}
+                style={activeCat === cat.id
+                  ? { backgroundColor: CAT_COLOR[cat.id] || DEFAULT_COLOR, borderColor: CAT_COLOR[cat.id] || DEFAULT_COLOR }
+                  : {}}
+              >
                 {CAT_ICON[cat.id] || DEFAULT_ICON} {cat.name}
               </button>
             ))}
@@ -402,7 +434,7 @@ export default function HomePage() {
       {/* ══ BODY: sidebar + shops ══ */}
       <div className="max-w-7xl mx-auto px-4 py-8 flex gap-6">
 
-        {/* Sidebar */}
+        {/* Desktop sidebar */}
         <aside className="hidden lg:flex flex-col w-52 flex-shrink-0">
           <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden">
             <div className="px-4 py-3 border-b border-gray-100">
@@ -429,7 +461,6 @@ export default function HomePage() {
 
         {/* Main content */}
         <main className="flex-1 min-w-0">
-
           {loading ? <LoadingSpinner /> : filteredShops.length === 0 ? (
             <div className="text-center py-24">
               <div className="text-6xl mb-4">🏪</div>
