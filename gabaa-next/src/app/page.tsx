@@ -398,38 +398,7 @@ export default function HomePage() {
       {/* ══ FULL-SCREEN HERO CAROUSEL with category bar at bottom ══ */}
       <HeroCarousel categories={categories} />
 
-      {/* ══ MOBILE CATEGORY PILLS — below hero/search, above shop grid ══
-           Visible only on mobile (lg:hidden). On desktop the sidebar handles this. */}
-      {categories.length > 0 && (
-        <div className="lg:hidden bg-white border-b border-gray-100 shadow-sm sticky top-[57px] z-20">
-          <div className="max-w-7xl mx-auto px-3 py-2 flex gap-2 overflow-x-auto scrollbar-hide">
-            <button
-              onClick={() => setActiveCat(null)}
-              className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all border
-                ${activeCat === null
-                  ? 'bg-primary-500 text-white border-primary-500 shadow-sm'
-                  : 'bg-white text-gray-600 border-gray-200 hover:border-primary-300'}`}
-            >
-              🛍️ All
-            </button>
-            {categories.map(cat => (
-              <button
-                key={cat.id}
-                onClick={() => setActiveCat(activeCat === cat.id ? null : cat.id)}
-                className={`flex-shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all border
-                  ${activeCat === cat.id
-                    ? 'text-white border-transparent shadow-sm'
-                    : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300'}`}
-                style={activeCat === cat.id
-                  ? { backgroundColor: CAT_COLOR[cat.id] || DEFAULT_COLOR, borderColor: CAT_COLOR[cat.id] || DEFAULT_COLOR }
-                  : {}}
-              >
-                {CAT_ICON[cat.id] || DEFAULT_ICON} {cat.name}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+
 
       {/* ══ BODY: sidebar + shops ══ */}
       <div className="max-w-7xl mx-auto px-4 py-8 flex gap-6">
