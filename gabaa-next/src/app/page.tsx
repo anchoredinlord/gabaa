@@ -22,26 +22,30 @@ const DEFAULT_COLOR = '#f03e33'
 /* ── Hero slides ─────────────────────────────────────────────────────────── */
 const SLIDES = [
   {
-    // Combined "Start Shopping + Sell on Gabaa" split slide
+    // ── Slide 1: Combined "Start Shopping + Sell on Gabaa" ──
+    // Split: left panel = shop, right panel = sell — both on ONE full-screen photo
     photo: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1600&q=80',
     accent: '#f03e33',
     badge: 'Gabaa Marketplace',
-    headline: ['Start Shopping &', 'Sell on Gabaa'],
-    sub: 'Discover unique Ethiopian products from local sellers — or open your own shop and reach thousands of customers today.',
+    headline: ['Everything you need,', 'all in one place'],
+    sub: 'Shop unique Ethiopian products from local sellers — or open your own shop and start earning today.',
+    split: true,   // ← triggers the split two-panel CTA layout
+    leftCTA:  { label: '🛍️ Start Shopping', href: '/products',        color: '#f03e33' },
+    rightCTA: { label: '🏪 Sell on Gabaa',  href: '/seller/register', color: '#16a34a' },
     buttons: [
-      { label: '🛍️ Start Shopping', href: '/products',         style: 'solid'   },
-      { label: '🏪 Sell on Gabaa',  href: '/seller/register',  style: 'outline' },
+      { label: '🛍️ Start Shopping', href: '/products',        style: 'solid'   },
+      { label: '🏪 Sell on Gabaa',  href: '/seller/register', style: 'outline' },
     ],
   },
   {
     photo: 'https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?w=1600&q=80',
     accent: '#16a34a',
-    badge: 'Shop Local',
+    badge: 'Shop Local Ethiopia',
     headline: ['Ethiopian products', 'at your fingertips'],
     sub: 'From traditional clothing to electronics — buy directly from verified local sellers across Ethiopia.',
     buttons: [
-      { label: 'Browse All Products', href: '/products',        style: 'outline' },
-      { label: 'Create Account',      href: '/register',        style: 'solid'   },
+      { label: 'Browse All Products', href: '/products',   style: 'outline' },
+      { label: 'Create Account',      href: '/register',   style: 'solid'   },
     ],
   },
   {
@@ -49,14 +53,14 @@ const SLIDES = [
     accent: '#d97706',
     badge: 'Traditional & Handcrafted',
     headline: ['Authentic clothing', 'from artisans'],
-    sub: 'Find habesha kemis, gabi, and handcrafted items directly from local artisans and boutiques in your region.',
+    sub: 'Find habesha kemis, gabi, and handcrafted items directly from local artisans and boutiques.',
     buttons: [
       { label: 'Browse Clothing', href: '/products?category_id=1', style: 'outline' },
       { label: 'View Shops',      href: '/products',               style: 'solid'   },
     ],
   },
   {
-    photo: 'https://images.unsplash.com/photo-1492538368677-f6e0afe31dcc?w=1600&q=80',
+    photo: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=1600&q=80',
     accent: '#7c3aed',
     badge: 'Electronics & Gadgets',
     headline: ['Latest phones,', 'laptops & accessories'],
@@ -67,11 +71,11 @@ const SLIDES = [
     ],
   },
   {
-    photo: 'https://images.unsplash.com/photo-1534452203293-494d7ddbf7e0?w=1600&q=80',
+    photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1600&q=80',
     accent: '#2563eb',
-    badge: 'Open Your Shop',
-    headline: ['Become a', 'Gabaa seller'],
-    sub: 'Register your shop for free and reach thousands of customers. Approval takes less than 48 hours.',
+    badge: 'Open Your Shop Free',
+    headline: ['Become a', 'Gabaa seller today'],
+    sub: 'Register your shop for free and reach thousands of customers across Ethiopia in less than 48 hours.',
     buttons: [
       { label: 'Register Your Shop', href: '/seller/register', style: 'solid'   },
       { label: 'How It Works',       href: '/how-it-works',    style: 'outline' },
@@ -82,16 +86,15 @@ const SLIDES = [
 /* ══════════════════════════════════════════════════════════════════════════
    HERO CAROUSEL
    - Full-screen background photo
-   - Text + buttons overlay
-   - Category bar at the bottom (replaces stats)
+   - Slide 1: split two-panel "Start Shopping | Sell on Gabaa" at BOTTOM
+   - Other slides: headline + buttons overlay left side
+   - Category bar at the very bottom
 ══════════════════════════════════════════════════════════════════════════ */
 function HeroCarousel({ categories }: { categories: Category[] }) {
   const [idx, setIdx]       = useState(0)
   const [paused, setPaused] = useState(false)
 
-  const goTo = useCallback((next: number) => {
-    setIdx(next)
-  }, [])
+  const goTo = useCallback((next: number) => { setIdx(next) }, [])
 
   useEffect(() => {
     if (paused) return
@@ -99,89 +102,133 @@ function HeroCarousel({ categories }: { categories: Category[] }) {
     return () => clearInterval(t)
   }, [paused])
 
-  const slide = SLIDES[idx]
+  const slide = SLIDES[idx] as typeof SLIDES[0]
 
   return (
     <div className="relative w-full overflow-hidden" style={{ minHeight: 'min(88vh, 660px)' }}>
 
       {/* ── Background photos (crossfade) ── */}
       {SLIDES.map((s, i) => (
-        <div
-          key={i}
-          className="absolute inset-0 transition-opacity duration-1000 ease-in-out"
-          style={{ opacity: i === idx ? 1 : 0, zIndex: i === idx ? 1 : 0 }}
-        >
-          <img
-            src={s.photo}
-            alt=""
-            className="w-full h-full object-cover object-center"
-            loading={i === 0 ? 'eager' : 'lazy'}
-          />
-          {/* gradient: dark left → transparent right */}
+        <div key={i} className="absolute inset-0 transition-opacity duration-1000 ease-in-out"
+          style={{ opacity: i === idx ? 1 : 0, zIndex: i === idx ? 1 : 0 }}>
+          <img src={s.photo} alt="" className="w-full h-full object-cover object-center"
+            loading={i === 0 ? 'eager' : 'lazy'} />
           <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-transparent" />
-          {/* extra bottom fade so category bar text is readable */}
-          <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/60 to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-black/70 to-transparent" />
         </div>
       ))}
 
-      {/* ── Slide text content ── */}
-      <div
-        className="absolute z-10 flex flex-col justify-center px-6 sm:px-12 lg:px-20"
-        style={{ top: 0, bottom: '88px', left: 0, right: 0 }}
-      >
-        <div key={idx} style={{ animation: 'fadeUp 0.65s ease forwards' }}>
-
-          {/* Badge pill */}
-          <span
-            className="inline-block text-white text-xs font-bold px-3 py-1 rounded-full mb-4 uppercase tracking-widest"
-            style={{ backgroundColor: slide.accent + 'cc' }}
-          >
-            {slide.badge}
-          </span>
-
-          {/* Headline */}
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight mb-4 drop-shadow-lg">
-            <span style={{ color: slide.accent }}>{slide.headline[0]}</span>
-            <br />
-            <span className="text-white">{slide.headline[1]}</span>
-          </h1>
-
-          {/* Sub-text */}
-          <p className="text-white/80 text-sm sm:text-base max-w-lg mb-8 leading-relaxed">
-            {slide.sub}
-          </p>
-
-          {/* CTA buttons */}
-          <div className="flex flex-wrap gap-3">
-            {slide.buttons.map(btn => (
-              <Link
-                key={btn.label}
-                href={btn.href}
-                className={`px-6 py-2.5 rounded-full font-semibold text-sm transition-all duration-200 border-2
-                  ${btn.style === 'outline'
-                    ? 'border-white text-white hover:bg-white hover:text-gray-900'
-                    : 'text-white hover:brightness-110 border-transparent shadow-lg'
-                  }`}
-                style={btn.style === 'solid' ? { backgroundColor: slide.accent, borderColor: slide.accent } : {}}
-              >
-                {btn.label}
-              </Link>
-            ))}
+      {/* ── Text content (non-split slides) ── */}
+      {!slide.split && (
+        <div className="absolute z-10 flex flex-col justify-center px-6 sm:px-12 lg:px-20"
+          style={{ top: 0, bottom: '88px', left: 0, right: 0 }}>
+          <div key={idx} style={{ animation: 'fadeUp 0.65s ease forwards' }}>
+            <span className="inline-block text-white text-xs font-bold px-3 py-1 rounded-full mb-4 uppercase tracking-widest"
+              style={{ backgroundColor: slide.accent + 'cc' }}>
+              {slide.badge}
+            </span>
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight mb-4 drop-shadow-lg">
+              <span style={{ color: slide.accent }}>{slide.headline[0]}</span>
+              <br />
+              <span className="text-white">{slide.headline[1]}</span>
+            </h1>
+            <p className="text-white/80 text-sm sm:text-base max-w-lg mb-8 leading-relaxed">{slide.sub}</p>
+            <div className="flex flex-wrap gap-3">
+              {slide.buttons.map(btn => (
+                <Link key={btn.label} href={btn.href}
+                  className={`px-6 py-2.5 rounded-full font-semibold text-sm transition-all duration-200 border-2
+                    ${btn.style === 'outline'
+                      ? 'border-white text-white hover:bg-white hover:text-gray-900'
+                      : 'text-white hover:brightness-110 border-transparent shadow-lg'}`}
+                  style={btn.style === 'solid' ? { backgroundColor: slide.accent, borderColor: slide.accent } : {}}>
+                  {btn.label}
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
+      )}
+
+      {/* ── SPLIT SLIDE — "Start Shopping | Sell on Gabaa" at the bottom ── */}
+      {slide.split && (
+        <>
+          {/* Top headline still appears above the split */}
+          <div className="absolute z-10 flex flex-col justify-start px-6 sm:px-12 lg:px-20 pt-10 sm:pt-16"
+            style={{ top: 0, left: 0, right: 0 }}>
+            <div key={idx} style={{ animation: 'fadeUp 0.65s ease forwards' }}>
+              <span className="inline-block text-white text-xs font-bold px-3 py-1 rounded-full mb-4 uppercase tracking-widest"
+                style={{ backgroundColor: slide.accent + 'cc' }}>
+                {slide.badge}
+              </span>
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight mb-3 drop-shadow-lg">
+                <span style={{ color: slide.accent }}>{slide.headline[0]}</span>
+                <br />
+                <span className="text-white">{slide.headline[1]}</span>
+              </h1>
+              <p className="text-white/80 text-sm sm:text-base max-w-lg leading-relaxed">{slide.sub}</p>
+            </div>
+          </div>
+
+          {/* Two-panel CTA block — sits just above the category bar */}
+          <div className="absolute z-10 left-0 right-0 px-4 sm:px-8"
+            style={{ bottom: '88px' }}>
+            <div className="grid grid-cols-2 gap-3 max-w-2xl">
+              {/* Left panel — Shop */}
+              <Link href={slide.leftCTA!.href}
+                className="group relative overflow-hidden rounded-2xl"
+                style={{ minHeight: '110px' }}>
+                <img
+                  src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=800&q=80"
+                  alt="Shop"
+                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/10" />
+                <div className="relative p-4 flex flex-col justify-end h-full">
+                  <span className="text-2xl mb-1">🛍️</span>
+                  <p className="text-white font-bold text-sm sm:text-base leading-tight">Start Shopping</p>
+                  <p className="text-white/70 text-xs mt-0.5 hidden sm:block">Browse local products</p>
+                  <span
+                    className="mt-2 inline-flex items-center gap-1 text-white text-xs font-semibold px-3 py-1 rounded-full self-start"
+                    style={{ backgroundColor: slide.leftCTA!.color }}>
+                    Shop Now →
+                  </span>
+                </div>
+              </Link>
+
+              {/* Right panel — Sell */}
+              <Link href={slide.rightCTA!.href}
+                className="group relative overflow-hidden rounded-2xl"
+                style={{ minHeight: '110px' }}>
+                <img
+                  src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=800&q=80"
+                  alt="Sell"
+                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/10" />
+                <div className="relative p-4 flex flex-col justify-end h-full">
+                  <span className="text-2xl mb-1">🏪</span>
+                  <p className="text-white font-bold text-sm sm:text-base leading-tight">Sell on Gabaa</p>
+                  <p className="text-white/70 text-xs mt-0.5 hidden sm:block">Open your free shop</p>
+                  <span
+                    className="mt-2 inline-flex items-center gap-1 text-white text-xs font-semibold px-3 py-1 rounded-full self-start"
+                    style={{ backgroundColor: slide.rightCTA!.color }}>
+                    Get Started →
+                  </span>
+                </div>
+              </Link>
+            </div>
+          </div>
+        </>
+      )}
 
       {/* ── Dot indicators ── */}
-      <div className="absolute z-20 flex gap-2" style={{ bottom: '96px', left: '50%', transform: 'translateX(-50%)' }}>
+      <div className="absolute z-20 flex gap-2"
+        style={{ bottom: '96px', left: '50%', transform: 'translateX(-50%)' }}>
         {SLIDES.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => goTo(i)}
+          <button key={i} onClick={() => goTo(i)}
             className={`rounded-full transition-all duration-300 ${
               i === idx ? 'w-6 h-2.5 bg-white' : 'w-2.5 h-2.5 bg-white/40 hover:bg-white/70'
-            }`}
-            aria-label={`Slide ${i + 1}`}
-          />
+            }`} aria-label={`Slide ${i + 1}`} />
         ))}
       </div>
 
@@ -197,26 +244,18 @@ function HeroCarousel({ categories }: { categories: Category[] }) {
         </button>
       </div>
 
-      {/* ══ CATEGORY BAR — replaces stats bar, sits at bottom of hero ══ */}
+      {/* ══ CATEGORY BAR at very bottom of hero ══ */}
       <div className="absolute bottom-0 left-0 right-0 z-10">
         <div className="bg-black/55 backdrop-blur-sm border-t border-white/10 overflow-x-auto scrollbar-hide">
           <div className="flex px-4 py-0 min-w-max mx-auto justify-center">
-            {/* "All" pill */}
-            <Link
-              href="/products"
-              className="flex flex-col items-center gap-1 px-4 py-3 text-white hover:bg-white/10 transition-colors flex-shrink-0 group"
-            >
+            <Link href="/products"
+              className="flex flex-col items-center gap-1 px-4 py-3 text-white hover:bg-white/10 transition-colors flex-shrink-0 group">
               <span className="text-2xl group-hover:scale-110 transition-transform">🛍️</span>
               <span className="text-xs font-medium text-white/80 whitespace-nowrap">All</span>
             </Link>
-
-            {/* Dynamic categories from API */}
             {categories.map(cat => (
-              <Link
-                key={cat.id}
-                href={`/products?category_id=${cat.id}`}
-                className="flex flex-col items-center gap-1 px-4 py-3 hover:bg-white/10 transition-colors flex-shrink-0 group"
-              >
+              <Link key={cat.id} href={`/products?category_id=${cat.id}`}
+                className="flex flex-col items-center gap-1 px-4 py-3 hover:bg-white/10 transition-colors flex-shrink-0 group">
                 <span className="text-2xl group-hover:scale-110 transition-transform">
                   {CAT_ICON[cat.id] || DEFAULT_ICON}
                 </span>
@@ -467,15 +506,16 @@ export default function HomePage() {
                 <img
                   src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?w=1200&q=80"
                   alt="Deals"
-                  className="w-full h-40 object-cover object-center"
+                  className="w-full h-44 object-cover object-center"
                 />
-                <div className="absolute inset-0 bg-gradient-to-r from-orange-600/80 to-red-600/60 flex items-center justify-between px-8">
+                <div className="absolute inset-0 bg-gradient-to-r from-orange-700/85 via-red-700/60 to-transparent flex items-center justify-between px-6 sm:px-10">
                   <div>
-                    <h3 className="text-white font-bold text-xl mb-1">There&apos;s a deal for you, too</h3>
+                    <p className="text-orange-200 text-xs font-bold uppercase tracking-widest mb-1">Today&apos;s Deals</p>
+                    <h3 className="text-white font-extrabold text-xl sm:text-2xl mb-1">There&apos;s a deal for you, too</h3>
                     <p className="text-orange-100 text-sm">Don&apos;t miss a chance to save on items you&apos;ve been looking for.</p>
                   </div>
                   <Link href="/products"
-                    className="bg-white text-gray-900 font-bold px-6 py-2.5 rounded-full text-sm hover:bg-gray-100 transition-colors flex-shrink-0">
+                    className="bg-white text-gray-900 font-bold px-5 py-2.5 rounded-full text-sm hover:bg-orange-50 transition-colors flex-shrink-0 shadow-lg">
                     Explore now
                   </Link>
                 </div>
@@ -502,16 +542,37 @@ export default function HomePage() {
                 <img
                   src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1200&q=80"
                   alt="Shopping"
-                  className="w-full h-36 object-cover object-top"
+                  className="w-full h-44 object-cover object-top"
                 />
-                <div className="absolute inset-0 bg-gradient-to-r from-black/60 to-black/20 flex items-center justify-between px-8">
+                <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/40 to-transparent flex items-center justify-between px-6 sm:px-10">
                   <div>
-                    <h3 className="text-white font-bold text-lg">Shopping made easy</h3>
+                    <p className="text-white/60 text-xs font-bold uppercase tracking-widest mb-1">Why Gabaa</p>
+                    <h3 className="text-white font-extrabold text-xl sm:text-2xl mb-1">Shopping made easy</h3>
                     <p className="text-white/70 text-sm mt-1">Reliability, secure deliveries and hassle-free returns.</p>
                   </div>
                   <Link href="/register"
-                    className="bg-white text-gray-900 font-bold px-5 py-2.5 rounded-full text-sm hover:bg-gray-100 transition-colors flex-shrink-0">
+                    className="bg-white text-gray-900 font-bold px-5 py-2.5 rounded-full text-sm hover:bg-gray-100 transition-colors flex-shrink-0 shadow-lg">
                     Start now
+                  </Link>
+                </div>
+              </div>
+
+              {/* Sell on Gabaa banner */}
+              <div className="relative overflow-hidden rounded-2xl mt-4">
+                <img
+                  src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1200&q=80"
+                  alt="Sell on Gabaa"
+                  className="w-full h-44 object-cover object-center"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-primary-700/85 via-primary-600/50 to-transparent flex items-center justify-between px-6 sm:px-10">
+                  <div>
+                    <p className="text-primary-200 text-xs font-bold uppercase tracking-widest mb-1">For Sellers</p>
+                    <h3 className="text-white font-extrabold text-xl sm:text-2xl mb-1">Open your free shop today</h3>
+                    <p className="text-primary-100 text-sm">Register, get approved in 48 hrs, and start selling to thousands.</p>
+                  </div>
+                  <Link href="/seller/register"
+                    className="bg-white text-primary-600 font-bold px-5 py-2.5 rounded-full text-sm hover:bg-primary-50 transition-colors flex-shrink-0 shadow-lg">
+                    Get Started
                   </Link>
                 </div>
               </div>
