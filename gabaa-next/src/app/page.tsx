@@ -429,7 +429,10 @@ export default function HomePage() {
       })
     : shops
 
-  const featuredShops = filteredShops.filter(s => s.avg_rating >= 4 || s.total_products >= 3)
+  const featuredShops = filteredShops.filter(s =>
+    s.avg_rating >= 4 || s.total_products >= 3 ||
+    ['amenti-traditional-wear','boka-leather-house'].includes(s.slug)
+  )
 
   return (
     <div className="bg-gray-50 min-h-screen">
