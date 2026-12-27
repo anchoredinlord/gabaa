@@ -396,6 +396,7 @@ export default function HomePage() {
     <div className="bg-gray-50 min-h-screen">
 
       {/* ══ FULL-SCREEN HERO CAROUSEL with category bar at bottom ══ */}
+      {/* NOTE: The category bar lives INSIDE HeroCarousel only. No separate mobile bar. */}
       <HeroCarousel categories={categories} />
 
 
