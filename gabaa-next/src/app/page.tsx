@@ -577,29 +577,7 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* Mobile CTAs */}
-              {!isSeller && !isAdmin && (
-                <div className="lg:hidden mt-8 grid grid-cols-2 gap-3">
-                  <div className="bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl p-4 text-white">
-                    <p className="text-xl mb-1">🛍️</p>
-                    <h3 className="font-bold text-sm">Start Shopping</h3>
-                    <p className="text-blue-100 text-xs mt-1 mb-3 leading-snug">Herrega bilisaa uumi, dukkaana naannoo irraa bitadhu</p>
-                    <Link href={isLoggedIn ? '/products' : '/register'}
-                      className="inline-block bg-white text-blue-600 font-bold px-3 py-1.5 rounded-lg hover:bg-blue-50 transition-colors text-xs">
-                      {isLoggedIn ? 'Browse →' : 'Sign Up →'}
-                    </Link>
-                  </div>
-                  <div className="bg-gradient-to-br from-primary-500 to-primary-700 rounded-2xl p-4 text-white">
-                    <p className="text-xl mb-1">🏪</p>
-                    <h3 className="font-bold text-sm">Sell on Gabaa</h3>
-                    <p className="text-primary-100 text-xs mt-1 mb-3 leading-snug">Dukkaana kee galmeessi, maamiltoota hedduutti gurguri</p>
-                    <Link href="/seller/register"
-                      className="inline-block bg-white text-primary-600 font-bold px-3 py-1.5 rounded-lg hover:bg-primary-50 transition-colors text-xs">
-                      Get Started →
-                    </Link>
-                  </div>
-                </div>
-              )}
+
             </>
           )}
         </main>
